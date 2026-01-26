@@ -29,10 +29,28 @@ $monthNameId = $bulan[$monthNum] . ' ' . $year;
 // Day names
 $hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
+// todaySchedule can be array of schedules now (multiple users per day)
+// Convert to array if not already
+$todaySchedules = [];
+if ($todaySchedule) {
+    if (isset($todaySchedule['id'])) {
+        // Single schedule
+        $todaySchedules = [$todaySchedule];
+    } else {
+        // Already array of schedules
+        $todaySchedules = $todaySchedule;
+    }
+}
+
 // Check if today is user's turn
 $isMyTurnToday = false;
-if ($todaySchedule && !$isAdmin) {
-    $isMyTurnToday = ((int)($todaySchedule['user_id'] ?? 0) === $userId);
+if (!$isAdmin) {
+    foreach ($todaySchedules as $ts) {
+        if ((int)($ts['user_id'] ?? 0) === $userId) {
+            $isMyTurnToday = true;
+            break;
+        }
+    }
 }
 
 ?>
@@ -82,7 +100,7 @@ if ($todaySchedule && !$isAdmin) {
           <?php endif; ?>
         </div>
 
-        <?php if (!$todaySchedule): ?>
+        <?php if (empty($todaySchedules)): ?>
           <div class="mt-3 text-muted">
             Belum ada jadwal untuk hari ini.
           </div>
@@ -91,9 +109,16 @@ if ($todaySchedule && !$isAdmin) {
             <div class="fw-semibold">
               <?php if ($isMyTurnToday): ?>
                 🚨 ANDA bertugas ronda malam ini!
-              <?php else: ?>
-                Yang bertugas: <span class="badge bg-primary"><?= htmlspecialchars($todaySchedule['user_name'] ?: $todaySchedule['username']) ?></span>
               <?php endif; ?>
+              <div class="mt-2">
+                Yang bertugas: 
+                <?php foreach ($todaySchedules as $ts): ?>
+                  <span class="badge bg-primary me-1">
+                    <?= htmlspecialchars($ts['user_name'] ?: $ts['username']) ?>
+                    <small class="opacity-75">(<?= htmlspecialchars($ts['blok'] ?? '-') ?>)</small>
+                  </span>
+                <?php endforeach; ?>
+              </div>
             </div>
           </div>
         <?php endif; ?>
@@ -135,19 +160,28 @@ if ($todaySchedule && !$isAdmin) {
               <div>Tidak ada jadwal ronda untuk Anda bulan ini. 🎉</div>
             <?php endif; ?>
           </div>
-        <?php else: ?>
+        <?php else: 
+          // Group schedules by date for admin view
+          $groupedSchedules = [];
+          foreach ($schedules as $s) {
+            $date = $s['schedule_date'];
+            if (!isset($groupedSchedules[$date])) {
+              $groupedSchedules[$date] = [];
+            }
+            $groupedSchedules[$date][] = $s;
+          }
+        ?>
           <div class="table-responsive">
             <table class="table table-sm align-middle">
               <thead>
                 <tr>
                   <th>Tanggal</th>
                   <th>Hari</th>
-                  <?php if ($isAdmin): ?><th>Warga</th><th>Blok</th><?php endif; ?>
+                  <?php if ($isAdmin): ?><th>Warga Bertugas</th><?php endif; ?>
                 </tr>
               </thead>
               <tbody>
-                <?php foreach ($schedules as $s): 
-                  $date = $s['schedule_date'];
+                <?php foreach ($groupedSchedules as $date => $daySchedules): 
                   $dayNum = (int)date('w', strtotime($date));
                   $isToday = ($date === date('Y-m-d'));
                   $isPast = ($date < date('Y-m-d'));
@@ -161,8 +195,14 @@ if ($todaySchedule && !$isAdmin) {
                     </td>
                     <td><?= $hariNames[$dayNum] ?></td>
                     <?php if ($isAdmin): ?>
-                      <td><span class="badge bg-primary"><?= htmlspecialchars($s['user_name'] ?: $s['username']) ?></span></td>
-                      <td><span class="badge bg-secondary"><?= htmlspecialchars((string)($s['blok'] ?? '-')) ?></span></td>
+                      <td>
+                        <?php foreach ($daySchedules as $s): ?>
+                          <span class="badge bg-primary me-1">
+                            <?= htmlspecialchars($s['user_name'] ?: $s['username']) ?>
+                            <small class="opacity-75">(<?= htmlspecialchars((string)($s['blok'] ?? '-')) ?>)</small>
+                          </span>
+                        <?php endforeach; ?>
+                      </td>
                     <?php endif; ?>
                   </tr>
                 <?php endforeach; ?>
