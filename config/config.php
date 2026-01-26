@@ -46,6 +46,18 @@ if ($dbUrl !== '') {
     }
 }
 
+// Normalize host (underscores/spaces are invalid in DNS hostnames and can cause getaddrinfo failures)
+if ($dbHost !== '') {
+    $dbHost = trim($dbHost);
+    $dbHost = str_replace(' ', '', $dbHost);
+    $dbHost = str_replace('_', '-', $dbHost);
+    $dbHost = preg_replace('/-+/', '-', $dbHost);
+    if ($dbHost === null) {
+        // preg_replace can return null on error; fallback to non-regex normalization
+        $dbHost = str_replace('__', '-', str_replace('--', '-', $dbHost));
+    }
+}
+
 return [
     'app' => [
         'name' => \App\Core\Env::get('APP_NAME', 'Ronda Almadani'),
