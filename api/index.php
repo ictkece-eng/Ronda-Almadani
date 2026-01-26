@@ -103,6 +103,31 @@ $router->get('/health', function () use ($pdo, $config) {
         'time' => date('c'),
     ];
 
+    // If DB connected, verify required tables exist in the selected database.
+    if ($pdo) {
+        try {
+            $required = ['users', 'schedules', 'coordinators', 'sessions'];
+            $missing = [];
+            foreach ($required as $t) {
+                $stmt = $pdo->query("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = '" . addslashes($t) . "' LIMIT 1");
+                $row = $stmt ? $stmt->fetch(\PDO::FETCH_ASSOC) : false;
+                if (!$row) {
+                    $missing[] = $t;
+                }
+            }
+            if (count($missing) > 0) {
+                $res['ok'] = false;
+                $res['db']['missing_tables'] = $missing;
+            }
+        } catch (\Exception $e) {
+            $res['ok'] = false;
+            $res['db']['table_check_error'] = 'failed';
+            if ($debug) {
+                $res['db']['table_check_error_detail'] = $e->getMessage();
+            }
+        }
+    }
+
     if ($debug && isset($config['_db_error']) && (string)$config['_db_error'] !== '') {
         $res['db']['error'] = (string)$config['_db_error'];
     }
