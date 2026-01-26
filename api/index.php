@@ -84,6 +84,32 @@ $router->post('/admin/coordinators/delete', function () use ($adminCoordinators)
 
 $router->get('/logout', function () use ($auth) { $auth->logout(); });
 
+// Health check endpoint (useful on Vercel)
+$router->get('/health', function () use ($pdo, $config) {
+    header('Content-Type: application/json; charset=utf-8');
+
+    $debug = isset($config['app']['debug']) ? (bool)$config['app']['debug'] : false;
+    $res = [
+        'ok' => true,
+        'app' => isset($config['app']['name']) ? (string)$config['app']['name'] : 'app',
+        'env' => isset($config['app']['env']) ? (string)$config['app']['env'] : 'unknown',
+        'session' => [
+            'active' => (session_status() === PHP_SESSION_ACTIVE),
+            'name' => session_name(),
+        ],
+        'db' => [
+            'connected' => ($pdo ? true : false),
+        ],
+        'time' => date('c'),
+    ];
+
+    if ($debug && isset($config['_db_error']) && (string)$config['_db_error'] !== '') {
+        $res['db']['error'] = (string)$config['_db_error'];
+    }
+
+    echo json_encode($res);
+});
+
 $method = isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET';
 $requestUri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
 $uriPath = parse_url($requestUri, PHP_URL_PATH);
