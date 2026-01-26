@@ -27,7 +27,10 @@ $active = function ($startsWith) use ($path) {
 <div class="mb-3">
   <ul class="nav nav-pills flex-wrap gap-2">
     <li class="nav-item">
-      <a class="nav-link <?= $active('/admin') && !$active('/admin/schedules') && !$active('/admin/coordinators') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin">Dashboard</a>
+      <a class="nav-link <?= $active('/admin') && !$active('/admin/schedules') && !$active('/admin/coordinators') && !$active('/admin/users') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin">Dashboard</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link <?= $active('/admin/users') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin/users">Users</a>
     </li>
     <li class="nav-item">
       <a class="nav-link <?= $active('/admin/schedules') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin/schedules">Jadwal</a>

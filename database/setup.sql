@@ -21,12 +21,14 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS schedules (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NULL,
   sort_order INT NOT NULL DEFAULT 0,
   day_name VARCHAR(20) NOT NULL,
   start_time VARCHAR(10) NOT NULL,
   end_time VARCHAR(10) NOT NULL,
   notes VARCHAR(120) NULL,
-  PRIMARY KEY (id)
+  PRIMARY KEY (id),
+  KEY idx_schedules_user_id (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS coordinators (

@@ -11,7 +11,7 @@ $csrf = isset($csrf) ? $csrf : '';
 <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
   <div>
     <h1 class="h4 mb-1">Jadwal Ronda</h1>
-    <div class="text-muted">Kelola jadwal ronda.</div>
+    <div class="text-muted">Kelola jadwal ronda untuk setiap warga.</div>
   </div>
   <div class="d-flex gap-2">
     <a class="btn btn-outline-secondary" href="<?= htmlspecialchars($baseUrl) ?>/admin">Dashboard</a>
@@ -29,6 +29,7 @@ $csrf = isset($csrf) ? $csrf : '';
           <thead>
             <tr>
               <th>Urutan</th>
+              <th>Warga</th>
               <th>Hari</th>
               <th>Jam</th>
               <th>Catatan</th>
@@ -39,6 +40,15 @@ $csrf = isset($csrf) ? $csrf : '';
             <?php foreach ($items as $it): ?>
               <tr>
                 <td><?= (int)$it['sort_order'] ?></td>
+                <td>
+                  <?php if (!empty($it['user_name'])): ?>
+                    <span class="badge bg-primary"><?= htmlspecialchars((string)$it['user_name']) ?></span>
+                  <?php elseif (!empty($it['username'])): ?>
+                    <span class="badge bg-secondary"><?= htmlspecialchars((string)$it['username']) ?></span>
+                  <?php else: ?>
+                    <span class="text-muted">-</span>
+                  <?php endif; ?>
+                </td>
                 <td class="fw-semibold"><?= htmlspecialchars((string)$it['day_name']) ?></td>
                 <td><?= htmlspecialchars((string)$it['start_time']) ?> - <?= htmlspecialchars((string)$it['end_time']) ?></td>
                 <td><?= htmlspecialchars((string)$it['notes']) ?></td>

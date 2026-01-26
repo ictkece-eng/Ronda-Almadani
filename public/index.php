@@ -23,6 +23,7 @@ require_once __DIR__ . '/../app/controllers/AuthController.php';
 require_once __DIR__ . '/../app/controllers/AdminController.php';
 require_once __DIR__ . '/../app/controllers/AdminScheduleController.php';
 require_once __DIR__ . '/../app/controllers/AdminCoordinatorController.php';
+require_once __DIR__ . '/../app/controllers/AdminUserController.php';
 
 use App\Core\Database;
 use App\Core\Router;
@@ -31,6 +32,7 @@ use App\Controllers\AuthController;
 use App\Controllers\AdminController;
 use App\Controllers\AdminScheduleController;
 use App\Controllers\AdminCoordinatorController;
+use App\Controllers\AdminUserController;
 
 $pdo = null;
 $pdoError = '';
@@ -53,6 +55,7 @@ $auth = new AuthController($pdo);
 $admin = new AdminController();
 $adminSchedules = new AdminScheduleController($pdo);
 $adminCoordinators = new AdminCoordinatorController($pdo);
+$adminUsers = new AdminUserController($pdo);
 
 $router->get('/', function () use ($home) { $home->index(); });
 
@@ -65,6 +68,14 @@ $router->get('/admin/login', function () use ($auth) { $auth->showLogin(); });
 $router->post('/admin/login', function () use ($auth) { $auth->login(); });
 
 $router->get('/admin', function () use ($admin) { $admin->dashboard(); });
+
+// Admin Users CRUD
+$router->get('/admin/users', function () use ($adminUsers) { $adminUsers->index(); });
+$router->get('/admin/users/create', function () use ($adminUsers) { $adminUsers->createForm(); });
+$router->post('/admin/users/create', function () use ($adminUsers) { $adminUsers->create(); });
+$router->get('/admin/users/edit', function () use ($adminUsers) { $adminUsers->editForm(); });
+$router->post('/admin/users/edit', function () use ($adminUsers) { $adminUsers->update(); });
+$router->post('/admin/users/delete', function () use ($adminUsers) { $adminUsers->delete(); });
 
 $router->get('/admin/schedules', function () use ($adminSchedules) { $adminSchedules->index(); });
 $router->get('/admin/schedules/create', function () use ($adminSchedules) { $adminSchedules->createForm(); });

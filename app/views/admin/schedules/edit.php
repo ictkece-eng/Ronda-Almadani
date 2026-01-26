@@ -2,7 +2,10 @@
 
 $title = 'Edit Jadwal';
 $item = isset($item) ? $item : [];
+$users = isset($users) ? $users : [];
 $csrf = isset($csrf) ? $csrf : '';
+
+$currentUserId = isset($item['user_id']) ? (int)$item['user_id'] : 0;
 
 ?>
 
@@ -22,27 +25,39 @@ $csrf = isset($csrf) ? $csrf : '';
       <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf) ?>">
       <input type="hidden" name="id" value="<?= (int)$item['id'] ?>">
 
+      <div class="col-12 col-md-6">
+        <label class="form-label">Warga (Pemilik Jadwal) <span class="text-danger">*</span></label>
+        <select class="form-select" name="user_id" required>
+          <option value="">-- Pilih Warga --</option>
+          <?php foreach ($users as $u): ?>
+            <option value="<?= (int)$u['id'] ?>" <?= (int)$u['id'] === $currentUserId ? 'selected' : '' ?>>
+              <?= htmlspecialchars((string)($u['name'] ?: $u['username'])) ?>
+            </option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+
       <div class="col-12 col-md-3">
         <label class="form-label">Urutan</label>
         <input class="form-control" name="sort_order" type="number" value="<?= (int)$item['sort_order'] ?>">
       </div>
 
       <div class="col-12 col-md-3">
-        <label class="form-label">Hari</label>
+        <label class="form-label">Hari <span class="text-danger">*</span></label>
         <input class="form-control" name="day_name" value="<?= htmlspecialchars((string)$item['day_name']) ?>" required>
       </div>
 
       <div class="col-6 col-md-3">
-        <label class="form-label">Jam Mulai</label>
+        <label class="form-label">Jam Mulai <span class="text-danger">*</span></label>
         <input class="form-control" name="start_time" value="<?= htmlspecialchars((string)$item['start_time']) ?>" required>
       </div>
 
       <div class="col-6 col-md-3">
-        <label class="form-label">Jam Selesai</label>
+        <label class="form-label">Jam Selesai <span class="text-danger">*</span></label>
         <input class="form-control" name="end_time" value="<?= htmlspecialchars((string)$item['end_time']) ?>" required>
       </div>
 
-      <div class="col-12">
+      <div class="col-12 col-md-6">
         <label class="form-label">Catatan</label>
         <input class="form-control" name="notes" value="<?= htmlspecialchars((string)$item['notes']) ?>" placeholder="Shift 1 (opsional)">
       </div>

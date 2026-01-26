@@ -7,6 +7,7 @@ use App\Core\Controller;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Models\ScheduleModel;
+use App\Models\UserModel;
 use PDO;
 
 final class AdminScheduleController extends Controller
@@ -29,7 +30,7 @@ final class AdminScheduleController extends Controller
                 $items = (new ScheduleModel($this->pdo))->all();
             } catch (\Exception $e) {
                 error_log('Admin schedules index DB error: ' . $e->getMessage());
-                Flash::set('error', 'Database belum siap. Pastikan sudah menjalankan database/schema.sql dan database/seed.sql.');
+                Flash::set('error', 'Database belum siap.');
                 $items = [];
             }
         }
@@ -43,8 +44,19 @@ final class AdminScheduleController extends Controller
     public function createForm()
     {
         Auth::requireRole('admin');
+        
+        $users = [];
+        if ($this->pdo) {
+            try {
+                $users = (new UserModel($this->pdo))->allNonAdmin();
+            } catch (\Exception $e) {
+                $users = [];
+            }
+        }
+        
         $this->view('admin/schedules/create', [
             'csrf' => Csrf::token(),
+            'users' => $users,
         ]);
     }
 
@@ -62,6 +74,7 @@ final class AdminScheduleController extends Controller
             $this->redirect('/admin/schedules');
         }
 
+        $userId = isset($_POST['user_id']) && $_POST['user_id'] !== '' ? (int)$_POST['user_id'] : null;
         $day = isset($_POST['day_name']) ? trim((string)$_POST['day_name']) : '';
         $start = isset($_POST['start_time']) ? trim((string)$_POST['start_time']) : '';
         $end = isset($_POST['end_time']) ? trim((string)$_POST['end_time']) : '';
@@ -74,10 +87,10 @@ final class AdminScheduleController extends Controller
         }
 
         try {
-            (new ScheduleModel($this->pdo))->create($sort, $day, $start, $end, $notes);
+            (new ScheduleModel($this->pdo))->create($userId, $sort, $day, $start, $end, $notes);
         } catch (\Exception $e) {
             error_log('Admin schedules create DB error: ' . $e->getMessage());
-            Flash::set('error', 'Gagal menambah jadwal. Pastikan tabel database sudah dibuat (schema.sql).');
+            Flash::set('error', 'Gagal menambah jadwal.');
             $this->redirect('/admin/schedules');
         }
         Flash::set('success', 'Jadwal berhasil ditambahkan.');
@@ -94,13 +107,18 @@ final class AdminScheduleController extends Controller
         }
 
         $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+        $item = null;
+        $users = [];
+        
         try {
             $item = (new ScheduleModel($this->pdo))->find($id);
+            $users = (new UserModel($this->pdo))->allNonAdmin();
         } catch (\Exception $e) {
             error_log('Admin schedules editForm DB error: ' . $e->getMessage());
-            Flash::set('error', 'Database belum siap. Pastikan sudah menjalankan database/schema.sql dan database/seed.sql.');
+            Flash::set('error', 'Database belum siap.');
             $this->redirect('/admin/schedules');
         }
+        
         if (!$item) {
             Flash::set('error', 'Data tidak ditemukan.');
             $this->redirect('/admin/schedules');
@@ -108,6 +126,7 @@ final class AdminScheduleController extends Controller
 
         $this->view('admin/schedules/edit', [
             'item' => $item,
+            'users' => $users,
             'csrf' => Csrf::token(),
         ]);
     }
@@ -127,6 +146,7 @@ final class AdminScheduleController extends Controller
         }
 
         $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+        $userId = isset($_POST['user_id']) && $_POST['user_id'] !== '' ? (int)$_POST['user_id'] : null;
         $day = isset($_POST['day_name']) ? trim((string)$_POST['day_name']) : '';
         $start = isset($_POST['start_time']) ? trim((string)$_POST['start_time']) : '';
         $end = isset($_POST['end_time']) ? trim((string)$_POST['end_time']) : '';
@@ -139,10 +159,10 @@ final class AdminScheduleController extends Controller
         }
 
         try {
-            (new ScheduleModel($this->pdo))->update($id, $sort, $day, $start, $end, $notes);
+            (new ScheduleModel($this->pdo))->update($id, $userId, $sort, $day, $start, $end, $notes);
         } catch (\Exception $e) {
             error_log('Admin schedules update DB error: ' . $e->getMessage());
-            Flash::set('error', 'Gagal mengupdate jadwal. Pastikan tabel database sudah dibuat (schema.sql).');
+            Flash::set('error', 'Gagal mengupdate jadwal.');
             $this->redirect('/admin/schedules');
         }
         Flash::set('success', 'Jadwal berhasil diupdate.');
@@ -170,7 +190,7 @@ final class AdminScheduleController extends Controller
                 Flash::set('success', 'Jadwal berhasil dihapus.');
             } catch (\Exception $e) {
                 error_log('Admin schedules delete DB error: ' . $e->getMessage());
-                Flash::set('error', 'Gagal menghapus jadwal. Pastikan tabel database sudah dibuat (schema.sql).');
+                Flash::set('error', 'Gagal menghapus jadwal.');
             }
         }
 
