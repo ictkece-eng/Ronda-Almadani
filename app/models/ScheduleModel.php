@@ -130,13 +130,14 @@ final class ScheduleModel
 
     /**
      * Generate schedules for a month - distribute dates among users
+     * Ensures that users from the same blok are not scheduled consecutively
      * @param string $month Format: 'YYYY-MM'
-     * @param array $userIds Array of user IDs to distribute
+     * @param array $users Array of user data with 'id' and 'blok'
      * @return int Number of schedules created
      */
-    public function generateForMonth($month, array $userIds)
+    public function generateForMonth($month, array $users)
     {
-        if (empty($userIds)) {
+        if (empty($users)) {
             return 0;
         }
 
@@ -145,19 +146,62 @@ final class ScheduleModel
 
         $startDate = $month . '-01';
         $daysInMonth = (int)date('t', strtotime($startDate));
-        $userCount = count($userIds);
         $created = 0;
 
+        // Group users by blok
+        $blokGroups = [];
+        foreach ($users as $user) {
+            $blok = isset($user['blok']) && $user['blok'] ? $user['blok'] : 'X';
+            if (!isset($blokGroups[$blok])) {
+                $blokGroups[$blok] = [];
+            }
+            $blokGroups[$blok][] = $user;
+        }
+
+        // Shuffle users within each blok
+        foreach ($blokGroups as $blok => $group) {
+            shuffle($blokGroups[$blok]);
+        }
+
+        // Get blok names and shuffle them
+        $blokNames = array_keys($blokGroups);
+        shuffle($blokNames);
+
+        // Create schedule ensuring consecutive days have different bloks
         $stmt = $this->pdo->prepare('INSERT INTO schedules (user_id, schedule_date) VALUES (:uid, :d)');
+        
+        $lastBlok = null;
+        $blokIndex = 0;
+        $blokPointers = []; // Track which user to pick next from each blok
+        foreach ($blokNames as $blok) {
+            $blokPointers[$blok] = 0;
+        }
 
         for ($day = 1; $day <= $daysInMonth; $day++) {
             $date = $month . '-' . str_pad($day, 2, '0', STR_PAD_LEFT);
-            // Rotate users: day 1 -> user[0], day 2 -> user[1], etc.
-            $userIndex = ($day - 1) % $userCount;
-            $userId = $userIds[$userIndex];
-
-            $stmt->execute(['uid' => $userId, 'd' => $date]);
+            
+            // Find a blok different from last one
+            $attempts = 0;
+            $maxAttempts = count($blokNames);
+            $currentBlok = $blokNames[$blokIndex % count($blokNames)];
+            
+            // Try to find different blok (only if more than 1 blok exists)
+            while ($currentBlok === $lastBlok && $attempts < $maxAttempts && count($blokNames) > 1) {
+                $blokIndex++;
+                $currentBlok = $blokNames[$blokIndex % count($blokNames)];
+                $attempts++;
+            }
+            
+            // Get next user from this blok
+            $pointer = $blokPointers[$currentBlok];
+            $user = $blokGroups[$currentBlok][$pointer % count($blokGroups[$currentBlok])];
+            $blokPointers[$currentBlok]++;
+            
+            $stmt->execute(['uid' => $user['id'], 'd' => $date]);
             $created++;
+            
+            $lastBlok = $currentBlok;
+            $blokIndex++;
         }
 
         return $created;

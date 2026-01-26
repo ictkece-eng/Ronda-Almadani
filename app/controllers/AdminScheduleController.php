@@ -82,7 +82,7 @@ final class AdminScheduleController extends Controller
             $userModel = new UserModel($this->pdo);
             $scheduleModel = new ScheduleModel($this->pdo);
 
-            // Get all non-admin users
+            // Get all non-admin users (with blok info for scheduling)
             $users = $userModel->allNonAdmin();
             
             if (empty($users)) {
@@ -90,14 +90,10 @@ final class AdminScheduleController extends Controller
                 $this->redirect('/admin/schedules?month=' . $month);
             }
 
-            $userIds = array_map(function($u) { return (int)$u['id']; }, $users);
+            // Pass full user data (including blok) for smart scheduling
+            $created = $scheduleModel->generateForMonth($month, $users);
             
-            // Shuffle for randomness each month
-            shuffle($userIds);
-
-            $created = $scheduleModel->generateForMonth($month, $userIds);
-            
-            Flash::set('success', 'Berhasil generate ' . $created . ' jadwal untuk bulan ' . $month);
+            Flash::set('success', 'Berhasil generate ' . $created . ' jadwal untuk bulan ' . $month . ' (blok tidak berurutan)');
         } catch (\Exception $e) {
             error_log('Generate schedules error: ' . $e->getMessage());
             Flash::set('error', 'Gagal generate jadwal: ' . $e->getMessage());
