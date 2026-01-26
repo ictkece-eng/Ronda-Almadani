@@ -1,0 +1,47 @@
+<?php
+
+$dbUrl = \App\Core\Env::get('DATABASE_URL', '');
+
+$dbHost = \App\Core\Env::get('DB_HOST', '');
+$dbPort = (int)\App\Core\Env::get('DB_PORT', '4000');
+$dbName = \App\Core\Env::get('DB_NAME', 'ronda');
+$dbUser = \App\Core\Env::get('DB_USER', '');
+$dbPass = \App\Core\Env::get('DB_PASS', '');
+
+if ($dbUrl !== '') {
+    $p = parse_url($dbUrl);
+    if (is_array($p)) {
+        if (isset($p['host'])) {
+            $dbHost = (string)$p['host'];
+        }
+        if (isset($p['port'])) {
+            $dbPort = (int)$p['port'];
+        }
+        if (isset($p['path'])) {
+            $dbName = ltrim((string)$p['path'], '/');
+        }
+        if (isset($p['user'])) {
+            $dbUser = (string)$p['user'];
+        }
+        if (isset($p['pass'])) {
+            $dbPass = (string)$p['pass'];
+        }
+    }
+}
+
+return [
+    'app' => [
+        'name' => \App\Core\Env::get('APP_NAME', 'Ronda Almadani'),
+        'env' => \App\Core\Env::get('APP_ENV', 'local'),
+        'debug' => filter_var(\App\Core\Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOL),
+        'timezone' => \App\Core\Env::get('APP_TIMEZONE', 'Asia/Jakarta'),
+    ],
+    'db' => [
+        'host' => $dbHost,
+        'port' => $dbPort,
+        'name' => $dbName,
+        'user' => $dbUser,
+        'pass' => $dbPass,
+        'ssl_ca_path' => \App\Core\Env::get('DB_SSL_CA_PATH', ''),
+    ],
+];
