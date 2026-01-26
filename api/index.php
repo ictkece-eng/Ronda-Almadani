@@ -6,18 +6,9 @@ require_once __DIR__ . '/../config/bootstrap.php';
 
 $config = require __DIR__ . '/../config/config.php';
 
-// Determine base URL.
-// On Vercel this function is mounted at /api/index.php but we want app routes from '/'.
-$scriptName = isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '';
-$baseUrl = '';
-if ($scriptName && strpos($scriptName, '/api/') === false) {
-    $baseUrl = rtrim(dirname($scriptName), '/');
-    if ($baseUrl === '\\' || $baseUrl === '.') {
-        $baseUrl = '';
-    }
-}
-
-define('BASE_URL', $baseUrl);
+// On Vercel, BASE_URL is always empty (root level deployment)
+// The /api/index.php serverless function handles all routes from '/'
+define('BASE_URL', '');
 
 require_once __DIR__ . '/../app/models/UserModel.php';
 require_once __DIR__ . '/../app/models/ScheduleModel.php';
