@@ -6,7 +6,24 @@ $dbHost = \App\Core\Env::get('DB_HOST', '');
 $dbPort = (int)\App\Core\Env::get('DB_PORT', '4000');
 $dbName = \App\Core\Env::get('DB_NAME', 'ronda');
 $dbUser = \App\Core\Env::get('DB_USER', '');
+if ($dbUser === '') {
+    $dbUser = \App\Core\Env::get('DB_USERNAME', '');
+}
+if ($dbUser === '') {
+    $dbUser = \App\Core\Env::get('DB_USER_NAME', '');
+}
+
 $dbPass = \App\Core\Env::get('DB_PASS', '');
+if ($dbPass === '') {
+    $dbPass = \App\Core\Env::get('DB_PASSWORD', '');
+}
+
+if ($dbName === '' || $dbName === 'ronda') {
+    $altName = \App\Core\Env::get('DB_DATABASE', '');
+    if ($altName !== '') {
+        $dbName = $altName;
+    }
+}
 
 if ($dbUrl !== '') {
     $p = parse_url($dbUrl);
