@@ -33,11 +33,17 @@ use App\Controllers\AdminScheduleController;
 use App\Controllers\AdminCoordinatorController;
 
 $pdo = null;
+$pdoError = '';
 try {
     $pdo = Database::pdo($config['db']);
 } catch (Exception $e) {
     // Keep app usable without DB (home will show warning)
     $pdo = null;
+    $pdoError = $e->getMessage();
+}
+
+if ($pdoError !== '') {
+    $config['_db_error'] = $pdoError;
 }
 
 $router = new Router();
