@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS schedules (
   PRIMARY KEY (id),
   KEY idx_schedules_user_id (user_id),
   KEY idx_schedules_date (schedule_date),
-  UNIQUE KEY uq_schedule_date (schedule_date)
+  UNIQUE KEY uq_schedule_user_date (schedule_date, user_id) -- Allow multiple users per date, but not duplicate
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS coordinators (
