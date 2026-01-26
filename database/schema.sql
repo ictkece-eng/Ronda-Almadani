@@ -28,3 +28,12 @@ CREATE TABLE IF NOT EXISTS coordinators (
   area VARCHAR(100) NULL,
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Sessions table (recommended for serverless deployments like Vercel)
+CREATE TABLE IF NOT EXISTS sessions (
+  id VARCHAR(128) NOT NULL,
+  data BLOB NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_sessions_updated_at (updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
