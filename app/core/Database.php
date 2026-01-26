@@ -27,7 +27,7 @@ final class Database
         $sslCa = isset($config['ssl_ca_path']) ? (string)$config['ssl_ca_path'] : '';
 
         if ($host === '' || $name === '' || $user === '') {
-            throw new PDOException('Database config incomplete. Please set DB_HOST, DB_NAME, DB_USER in .env');
+            throw new PDOException('Database config incomplete. Please set DATABASE_URL or DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS (and optionally DB_SSL_CA_PATH for TLS).');
         }
 
         $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
