@@ -27,10 +27,13 @@ set_exception_handler(function ($e) use ($debug) {
     }
 });
 
-set_error_handler(function ($severity, $message, $file, $line) {
-    // Convert PHP warnings/notices into exceptions so they are caught.
-    throw new \ErrorException($message, 0, $severity, $file, $line);
-});
+// In production, do NOT convert warnings/notices into exceptions.
+// Many environments emit harmless warnings that shouldn't become 500 errors.
+if ($debug) {
+    set_error_handler(function ($severity, $message, $file, $line) {
+        throw new \ErrorException($message, 0, $severity, $file, $line);
+    });
+}
 
 register_shutdown_function(function () use ($debug) {
     $err = error_get_last();
@@ -104,12 +107,30 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
         try {
             if (is_array($__appConfig) && isset($__appConfig['db']) && is_array($__appConfig['db'])) {
                 $pdoForSession = \App\Core\Database::pdo($__appConfig['db']);
-                $handler = new \App\Core\DbSessionHandler($pdoForSession, $sessionTtl);
-                session_set_save_handler($handler, true);
+
+                // Only enable DB sessions if the required table exists.
+                // If not, fallback to file sessions to avoid fatal 500s.
+                $ok = false;
+                try {
+                    $stmt = $pdoForSession->query("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'sessions' LIMIT 1");
+                    $row = $stmt ? $stmt->fetch(\PDO::FETCH_ASSOC) : false;
+                    $ok = $row ? true : false;
+                } catch (\Exception $e2) {
+                    $ok = false;
+                }
+
+                if ($ok) {
+                    $handler = new \App\Core\DbSessionHandler($pdoForSession, $sessionTtl);
+                    session_set_save_handler($handler, true);
+                } else {
+                    error_log('DB session table not found. Using file sessions. Please run database/schema.sql to create sessions table.');
+                    $sessionDriver = 'file';
+                }
             }
         } catch (\Exception $e) {
             // Fall back to file sessions if DB is not ready.
             error_log('DB session handler init failed: ' . $e->getMessage());
+            $sessionDriver = 'file';
         }
     }
 
@@ -121,7 +142,20 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
         }
     }
 
-    session_start();
+    try {
+        session_start();
+    } catch (\Exception $e) {
+        // Last-resort fallback: use built-in file handler.
+        error_log('session_start failed, falling back to file sessions: ' . $e->getMessage());
+        $tmp = sys_get_temp_dir();
+        if (is_string($tmp) && $tmp !== '') {
+            ini_set('session.save_path', $tmp);
+        }
+        if (class_exists('SessionHandler')) {
+            @session_set_save_handler(new \SessionHandler(), true);
+        }
+        @session_start();
+    }
 }
 
 require_once __DIR__ . '/../app/core/Flash.php';
