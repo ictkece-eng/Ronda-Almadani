@@ -99,7 +99,17 @@ $hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
         <div>Belum ada jadwal untuk bulan ini.</div>
         <div class="small">Klik tombol "Generate Jadwal" untuk membuat jadwal otomatis.</div>
       </div>
-    <?php else: ?>
+    <?php else: 
+      // Group items by date
+      $grouped = [];
+      foreach ($items as $it) {
+        $date = $it['schedule_date'];
+        if (!isset($grouped[$date])) {
+          $grouped[$date] = [];
+        }
+        $grouped[$date][] = $it;
+      }
+    ?>
       <div class="table-responsive">
         <table class="table table-sm align-middle table-hover">
           <thead class="table-dark">
@@ -107,13 +117,11 @@ $hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
               <th>Tanggal</th>
               <th>Hari</th>
               <th>Warga Bertugas</th>
-              <th>Blok</th>
               <th style="width: 80px">Aksi</th>
             </tr>
           </thead>
           <tbody>
-            <?php foreach ($items as $it): 
-              $date = $it['schedule_date'];
+            <?php foreach ($grouped as $date => $dayItems): 
               $dayNum = (int)date('w', strtotime($date));
               $dayName = $hariNames[$dayNum];
               $isToday = ($date === date('Y-m-d'));
@@ -128,18 +136,22 @@ $hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
                 </td>
                 <td><?= htmlspecialchars($dayName) ?></td>
                 <td>
-                  <span class="badge bg-primary"><?= htmlspecialchars((string)($it['user_name'] ?: $it['username'])) ?></span>
+                  <?php foreach ($dayItems as $it): ?>
+                    <span class="badge bg-primary me-1 mb-1">
+                      <?= htmlspecialchars((string)($it['user_name'] ?: $it['username'])) ?>
+                      <small class="opacity-75">(<?= htmlspecialchars((string)($it['blok'] ?? '-')) ?>)</small>
+                    </span>
+                  <?php endforeach; ?>
                 </td>
                 <td>
-                  <span class="badge bg-secondary"><?= htmlspecialchars((string)($it['blok'] ?? '-')) ?></span>
-                </td>
-                <td>
-                  <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/admin/schedules/delete" class="d-inline" onsubmit="return confirm('Hapus jadwal ini?');">
+                  <?php foreach ($dayItems as $it): ?>
+                  <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/admin/schedules/delete" class="d-inline" onsubmit="return confirm('Hapus jadwal <?= htmlspecialchars($it['user_name'] ?: $it['username']) ?>?');">
                     <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf) ?>">
                     <input type="hidden" name="id" value="<?= (int)$it['id'] ?>">
                     <input type="hidden" name="month" value="<?= htmlspecialchars($month) ?>">
-                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                    <button class="btn btn-sm btn-outline-danger mb-1" type="submit" title="Hapus <?= htmlspecialchars($it['user_name'] ?: $it['username']) ?>"><i class="bi bi-trash"></i></button>
                   </form>
+                  <?php endforeach; ?>
                 </td>
               </tr>
             <?php endforeach; ?>
