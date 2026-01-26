@@ -50,9 +50,11 @@ Login default dari seed:
 
 Project ini sudah disiapkan untuk Vercel dengan:
 - `api/index.php` (serverless entry)
-- `vercel.json` (rewrite semua request ke `api/index.php`)
+- `vercel.json` (route semua request ke `api/index.php`)
 
 Catatan penting: Vercel saat ini merekomendasikan **PHP lewat community runtime** `vercel-php` (bukan builder lama `@vercel/php`).
+
+Jika saat buka link Vercel malah seperti **download file**, biasanya karena Vercel sempat melayani `public/index.php` sebagai file statis (bukan dieksekusi). Karena itu konfigurasi menggunakan `routes` untuk memastikan semua request masuk ke `/api/index.php`.
 
 Yang kamu lakukan di Vercel:
 1. Import repo ini ke Vercel.
