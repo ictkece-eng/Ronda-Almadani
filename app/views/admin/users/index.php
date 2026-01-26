@@ -30,8 +30,8 @@ $csrf = isset($csrf) ? $csrf : '';
           <th>Username</th>
           <th>Nama</th>
           <th>Blok</th>
+          <th>No HP</th>
           <th>Role</th>
-          <th>Dibuat</th>
           <th class="text-end">Aksi</th>
         </tr>
       </thead>
@@ -42,6 +42,7 @@ $csrf = isset($csrf) ? $csrf : '';
           <td><code><?= htmlspecialchars((string)($it['username'] ?? '')) ?></code></td>
           <td><?= htmlspecialchars((string)($it['name'] ?? '-')) ?></td>
           <td><span class="badge bg-secondary"><?= htmlspecialchars((string)($it['blok'] ?? '-')) ?></span></td>
+          <td><?= htmlspecialchars((string)($it['phone'] ?? '-')) ?></td>
           <td>
             <?php if (($it['role'] ?? '') === 'admin'): ?>
               <span class="badge bg-danger">Admin</span>
@@ -49,7 +50,6 @@ $csrf = isset($csrf) ? $csrf : '';
               <span class="badge bg-primary">User</span>
             <?php endif; ?>
           </td>
-          <td><?= htmlspecialchars((string)($it['created_at'] ?? '-')) ?></td>
           <td class="text-end">
             <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/admin/users/edit?id=<?= (int)$it['id'] ?>">
               <i class="bi bi-pencil"></i> Edit

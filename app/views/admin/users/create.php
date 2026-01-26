@@ -40,6 +40,11 @@ $csrf = isset($csrf) ? $csrf : '';
       </div>
 
       <div class="col-md-6">
+        <label for="phone" class="form-label">No HP</label>
+        <input type="tel" class="form-control" id="phone" name="phone" autocomplete="off" placeholder="08xxxxxxxxxx">
+      </div>
+
+      <div class="col-md-6">
         <label for="role" class="form-label">Role</label>
         <select class="form-select" id="role" name="role">
           <option value="user" selected>User (Warga)</option>
