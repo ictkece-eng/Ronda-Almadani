@@ -25,7 +25,13 @@ final class AdminCoordinatorController extends Controller
 
         $items = [];
         if ($this->pdo) {
-            $items = (new CoordinatorModel($this->pdo))->all();
+            try {
+                $items = (new CoordinatorModel($this->pdo))->all();
+            } catch (\Exception $e) {
+                error_log('Admin coordinators index DB error: ' . $e->getMessage());
+                Flash::set('error', 'Database belum siap. Pastikan sudah menjalankan database/schema.sql dan database/seed.sql.');
+                $items = [];
+            }
         }
 
         $this->view('admin/coordinators/index', [
@@ -65,7 +71,13 @@ final class AdminCoordinatorController extends Controller
             $this->redirect('/admin/coordinators/create');
         }
 
-        (new CoordinatorModel($this->pdo))->create($name, $phone, $area);
+        try {
+            (new CoordinatorModel($this->pdo))->create($name, $phone, $area);
+        } catch (\Exception $e) {
+            error_log('Admin coordinators create DB error: ' . $e->getMessage());
+            Flash::set('error', 'Gagal menambah koordinator. Pastikan tabel database sudah dibuat (schema.sql).');
+            $this->redirect('/admin/coordinators');
+        }
         Flash::set('success', 'Koordinator berhasil ditambahkan.');
         $this->redirect('/admin/coordinators');
     }
@@ -80,7 +92,13 @@ final class AdminCoordinatorController extends Controller
         }
 
         $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
-        $item = (new CoordinatorModel($this->pdo))->find($id);
+        try {
+            $item = (new CoordinatorModel($this->pdo))->find($id);
+        } catch (\Exception $e) {
+            error_log('Admin coordinators editForm DB error: ' . $e->getMessage());
+            Flash::set('error', 'Database belum siap. Pastikan sudah menjalankan database/schema.sql dan database/seed.sql.');
+            $this->redirect('/admin/coordinators');
+        }
         if (!$item) {
             Flash::set('error', 'Data tidak ditemukan.');
             $this->redirect('/admin/coordinators');
@@ -116,7 +134,13 @@ final class AdminCoordinatorController extends Controller
             $this->redirect('/admin/coordinators');
         }
 
-        (new CoordinatorModel($this->pdo))->update($id, $name, $phone, $area);
+        try {
+            (new CoordinatorModel($this->pdo))->update($id, $name, $phone, $area);
+        } catch (\Exception $e) {
+            error_log('Admin coordinators update DB error: ' . $e->getMessage());
+            Flash::set('error', 'Gagal mengupdate koordinator. Pastikan tabel database sudah dibuat (schema.sql).');
+            $this->redirect('/admin/coordinators');
+        }
         Flash::set('success', 'Koordinator berhasil diupdate.');
         $this->redirect('/admin/coordinators');
     }
@@ -137,8 +161,13 @@ final class AdminCoordinatorController extends Controller
 
         $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
         if ($id > 0) {
-            (new CoordinatorModel($this->pdo))->delete($id);
-            Flash::set('success', 'Koordinator berhasil dihapus.');
+            try {
+                (new CoordinatorModel($this->pdo))->delete($id);
+                Flash::set('success', 'Koordinator berhasil dihapus.');
+            } catch (\Exception $e) {
+                error_log('Admin coordinators delete DB error: ' . $e->getMessage());
+                Flash::set('error', 'Gagal menghapus koordinator. Pastikan tabel database sudah dibuat (schema.sql).');
+            }
         }
 
         $this->redirect('/admin/coordinators');
