@@ -72,5 +72,11 @@ return [
         'user' => $dbUser,
         'pass' => $dbPass,
         'ssl_ca_path' => \App\Core\Env::get('DB_SSL_CA_PATH', ''),
+        // Optional: provide CA certificate via env (useful for serverless deploys like Vercel)
+        'ssl_ca_pem' => \App\Core\Env::get('DB_SSL_CA_PEM', ''),
+        // Optional flags (strings like "true"/"false").
+        // If omitted, the app will auto-require SSL for TiDB Cloud hosts.
+        'ssl_required' => \App\Core\Env::get('DB_SSL_REQUIRED', ''),
+        'ssl_verify_server_cert' => \App\Core\Env::get('DB_SSL_VERIFY_SERVER_CERT', ''),
     ],
 ];
