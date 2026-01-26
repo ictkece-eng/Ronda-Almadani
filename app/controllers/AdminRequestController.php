@@ -35,7 +35,7 @@ final class AdminRequestController extends Controller
         }
 
         $status = isset($_GET['status']) ? $_GET['status'] : null;
-        $requests = [];
+        $requests = array();
         $pendingCount = 0;
 
         if ($this->pdo) {
@@ -44,12 +44,12 @@ final class AdminRequestController extends Controller
             $pendingCount = $model->countPending();
         }
 
-        $this->render('admin/requests/index', [
+        $this->render('admin/requests/index', array(
             'requests' => $requests,
             'pendingCount' => $pendingCount,
             'currentStatus' => $status,
             'csrf' => Csrf::token()
-        ]);
+        ));
     }
 
     /**
@@ -74,10 +74,10 @@ final class AdminRequestController extends Controller
             $this->redirect('/admin/requests');
         }
 
-        $this->render('admin/requests/show', [
+        $this->render('admin/requests/show', array(
             'request' => $request,
             'csrf' => Csrf::token()
-        ]);
+        ));
     }
 
     /**
@@ -93,14 +93,16 @@ final class AdminRequestController extends Controller
             $this->redirect('/admin/requests');
         }
 
-        if (!Csrf::validate($_POST['_csrf'] ?? '')) {
+        $csrfToken = isset($_POST['_csrf']) ? $_POST['_csrf'] : '';
+        if (!Csrf::validate($csrfToken)) {
             $this->flashError('Token tidak valid.');
             $this->redirect('/admin/requests');
         }
 
         $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
         $note = isset($_POST['note']) ? trim($_POST['note']) : '';
-        $reviewerId = (int)Auth::user()['id'];
+        $user = Auth::user();
+        $reviewerId = isset($user['id']) ? (int)$user['id'] : 0;
 
         if ($this->pdo && $id > 0) {
             $model = new ScheduleRequestModel($this->pdo);
@@ -127,14 +129,16 @@ final class AdminRequestController extends Controller
             $this->redirect('/admin/requests');
         }
 
-        if (!Csrf::validate($_POST['_csrf'] ?? '')) {
+        $csrfToken = isset($_POST['_csrf']) ? $_POST['_csrf'] : '';
+        if (!Csrf::validate($csrfToken)) {
             $this->flashError('Token tidak valid.');
             $this->redirect('/admin/requests');
         }
 
         $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
         $note = isset($_POST['note']) ? trim($_POST['note']) : '';
-        $reviewerId = (int)Auth::user()['id'];
+        $user = Auth::user();
+        $reviewerId = isset($user['id']) ? (int)$user['id'] : 0;
 
         if ($this->pdo && $id > 0) {
             $model = new ScheduleRequestModel($this->pdo);

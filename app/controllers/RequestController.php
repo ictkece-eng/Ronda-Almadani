@@ -48,11 +48,11 @@ final class RequestController extends Controller
             $requests = $model->findByUserId($userId);
         }
 
-        $this->render('requests/index', [
+        $this->render('requests/index', array(
             'requests' => $requests,
             'csrf' => Csrf::token(),
             'user' => $user
-        ]);
+        ));
     }
 
     /**
@@ -68,10 +68,10 @@ final class RequestController extends Controller
             $this->redirect('/admin/requests');
         }
 
-        $this->render('requests/create', [
+        $this->render('requests/create', array(
             'csrf' => Csrf::token(),
             'user' => Auth::user()
-        ]);
+        ));
     }
 
     /**
@@ -119,20 +119,25 @@ final class RequestController extends Controller
             $this->redirect('/requests/create');
         }
 
-        $model = new ScheduleRequestModel($this->pdo);
+        try {
+            $model = new ScheduleRequestModel($this->pdo);
 
-        // Check if already has request for this date
-        if ($model->existsForUserDate($userId, $date)) {
-            $this->flashError('Anda sudah memiliki request untuk tanggal ini.');
-            $this->redirect('/requests/create');
-        }
+            // Check if already has request for this date
+            if ($model->existsForUserDate($userId, $date)) {
+                $this->flashError('Anda sudah memiliki request untuk tanggal ini.');
+                $this->redirect('/requests/create');
+            }
 
-        if ($model->create($userId, $date, $reason)) {
-            $this->flashSuccess('Request jadwal berhasil dikirim. Menunggu persetujuan koordinator.');
+            if ($model->create($userId, $date, $reason)) {
+                $this->flashSuccess('Request jadwal berhasil dikirim. Menunggu persetujuan koordinator.');
+                $this->redirect('/requests');
+            } else {
+                $this->flashError('Gagal mengirim request.');
+                $this->redirect('/requests/create');
+            }
+        } catch (\Exception $e) {
+            $this->flashError('Tabel request belum tersedia. Hubungi admin.');
             $this->redirect('/requests');
-        } else {
-            $this->flashError('Gagal mengirim request.');
-            $this->redirect('/requests/create');
         }
     }
 
