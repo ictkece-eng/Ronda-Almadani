@@ -59,10 +59,30 @@ final class AuthController extends Controller
         } catch (\Exception $e) {
             error_log('Login user DB error: ' . $e->getMessage());
             $debug = filter_var(Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOL);
-            $msg = 'Database belum siap. Pastikan sudah menjalankan database/schema.sql dan database/seed.sql.';
+
+            $dbName = Env::get('DB_NAME', Env::get('DB_DATABASE', ''));
+            $dbHost = Env::get('DB_HOST', '');
+
+            $msg = 'Database belum siap. Pastikan tabel sudah dibuat di database yang BENAR.';
+
+            // Detect common causes
+            if ($e instanceof \PDOException) {
+                $sqlState = (string)$e->getCode();
+                if ($sqlState === '42S02') {
+                    $msg = 'Database terhubung, tapi tabel belum lengkap (contoh: tabel users tidak ditemukan). Jalankan database/setup.sql atau database/schema.sql + database/seed.sql pada DB yang dipakai app.';
+                } elseif ($sqlState === '1045') {
+                    $msg = 'Akses database ditolak (username/password salah). Cek DB_USER/DB_PASS atau DATABASE_URL.';
+                }
+            }
+
+            if ($dbHost !== '' || $dbName !== '') {
+                $msg .= ' (DB: ' . ($dbHost !== '' ? $dbHost : '-') . ' / ' . ($dbName !== '' ? $dbName : '-') . ')';
+            }
+
             if ($debug) {
                 $msg .= ' (' . $e->getMessage() . ')';
             }
+
             Flash::set('error', $msg);
             $this->redirect('/login');
         }
@@ -100,10 +120,29 @@ final class AuthController extends Controller
         } catch (\Exception $e) {
             error_log('Login admin DB error: ' . $e->getMessage());
             $debug = filter_var(Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOL);
-            $msg = 'Database belum siap. Pastikan sudah menjalankan database/schema.sql dan database/seed.sql.';
+
+            $dbName = Env::get('DB_NAME', Env::get('DB_DATABASE', ''));
+            $dbHost = Env::get('DB_HOST', '');
+
+            $msg = 'Database belum siap. Pastikan tabel sudah dibuat di database yang BENAR.';
+
+            if ($e instanceof \PDOException) {
+                $sqlState = (string)$e->getCode();
+                if ($sqlState === '42S02') {
+                    $msg = 'Database terhubung, tapi tabel belum lengkap (contoh: tabel users tidak ditemukan). Jalankan database/setup.sql atau database/schema.sql + database/seed.sql pada DB yang dipakai app.';
+                } elseif ($sqlState === '1045') {
+                    $msg = 'Akses database ditolak (username/password salah). Cek DB_USER/DB_PASS atau DATABASE_URL.';
+                }
+            }
+
+            if ($dbHost !== '' || $dbName !== '') {
+                $msg .= ' (DB: ' . ($dbHost !== '' ? $dbHost : '-') . ' / ' . ($dbName !== '' ? $dbName : '-') . ')';
+            }
+
             if ($debug) {
                 $msg .= ' (' . $e->getMessage() . ')';
             }
+
             Flash::set('error', $msg);
             $this->redirect('/admin/login');
         }
