@@ -1,42 +1,43 @@
 <?php
 $title = 'Request Jadwal Ronda';
-$requests = isset($requests) ? $requests : [];
+$requests = isset($requests) ? $requests : array();
 $csrf = isset($csrf) ? $csrf : '';
 $user = isset($user) ? $user : null;
 
-$userName = $user && isset($user['name']) && $user['name'] !== '' ? $user['name'] : ($user && isset($user['username']) ? $user['username'] : 'User');
+$userName = 'User';
+if ($user && isset($user['name']) && $user['name'] !== '') {
+    $userName = $user['name'];
+} elseif ($user && isset($user['username'])) {
+    $userName = $user['username'];
+}
 
 // Indonesian month names
-$bulan = [
+$bulan = array(
     1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
     5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
     9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
-];
+);
 
 // Day names
-$hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+$hariNames = array('Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu');
 
 // Status labels
-$statusLabels = [
-    'pending' => ['label' => 'Menunggu', 'class' => 'bg-warning text-dark'],
-    'approved' => ['label' => 'Disetujui', 'class' => 'bg-success'],
-    'rejected' => ['label' => 'Ditolak', 'class' => 'bg-danger']
-];
+$statusLabels = array(
+    'pending' => array('label' => 'Menunggu', 'class' => 'bg-warning text-dark'),
+    'approved' => array('label' => 'Disetujui', 'class' => 'bg-success'),
+    'rejected' => array('label' => 'Ditolak', 'class' => 'bg-danger')
+);
 
-function formatDateId($date, $bulan, $hariNames) {
-    $ts = strtotime($date);
-    $day = (int)date('d', $ts);
-    $month = (int)date('n', $ts);
-    $year = date('Y', $ts);
-    $dayName = $hariNames[(int)date('w', $ts)];
-    return $dayName . ', ' . $day . ' ' . $bulan[$month] . ' ' . $year;
-}
+// Flash messages
+$flashError = isset($_SESSION['flash_error']) ? $_SESSION['flash_error'] : '';
+$flashSuccess = isset($_SESSION['flash_success']) ? $_SESSION['flash_success'] : '';
+unset($_SESSION['flash_error'], $_SESSION['flash_success']);
 ?>
 
 <!-- Simple nav for user -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
   <div class="container">
-    <a class="navbar-brand" href="<?= htmlspecialchars($baseUrl) ?>/">
+    <a class="navbar-brand" href="<?php echo htmlspecialchars($baseUrl); ?>/">
       <i class="bi bi-shield-check"></i> Ronda Almadani
     </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navUser">
@@ -45,12 +46,12 @@ function formatDateId($date, $bulan, $hariNames) {
     <div class="collapse navbar-collapse" id="navUser">
       <ul class="navbar-nav me-auto">
         <li class="nav-item">
-          <a class="nav-link" href="<?= htmlspecialchars($baseUrl) ?>/">
+          <a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/">
             <i class="bi bi-house"></i> Beranda
           </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link active" href="<?= htmlspecialchars($baseUrl) ?>/requests">
+          <a class="nav-link active" href="<?php echo htmlspecialchars($baseUrl); ?>/requests">
             <i class="bi bi-calendar-plus"></i> Request Jadwal
           </a>
         </li>
@@ -58,12 +59,12 @@ function formatDateId($date, $bulan, $hariNames) {
       <ul class="navbar-nav">
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-            <i class="bi bi-person-circle"></i> <?= htmlspecialchars($userName) ?>
+            <i class="bi bi-person-circle"></i> <?php echo htmlspecialchars($userName); ?>
           </a>
           <ul class="dropdown-menu dropdown-menu-end">
             <li>
-              <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/logout">
-                <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf) ?>">
+              <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/logout">
+                <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
                 <button class="dropdown-item text-danger" type="submit">
                   <i class="bi bi-box-arrow-right"></i> Logout
                 </button>
@@ -77,12 +78,26 @@ function formatDateId($date, $bulan, $hariNames) {
 </nav>
 
 <div class="container">
+  <?php if ($flashSuccess): ?>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <?php echo htmlspecialchars($flashSuccess); ?>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <?php endif; ?>
+  
+  <?php if ($flashError): ?>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <?php echo htmlspecialchars($flashError); ?>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <?php endif; ?>
+
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <div>
       <h1 class="h4 mb-1">Request Jadwal Ronda</h1>
       <div class="text-muted">Ajukan tanggal ronda yang Anda inginkan</div>
     </div>
-    <a href="<?= htmlspecialchars($baseUrl) ?>/requests/create" class="btn btn-primary">
+    <a href="<?php echo htmlspecialchars($baseUrl); ?>/requests/create" class="btn btn-primary">
       <i class="bi bi-plus-lg"></i> Ajukan Request
     </a>
   </div>
@@ -92,7 +107,7 @@ function formatDateId($date, $bulan, $hariNames) {
       <div class="card-body text-center py-5">
         <div class="mb-3"><i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i></div>
         <div class="text-muted">Belum ada request jadwal.</div>
-        <a href="<?= htmlspecialchars($baseUrl) ?>/requests/create" class="btn btn-primary mt-3">
+        <a href="<?php echo htmlspecialchars($baseUrl); ?>/requests/create" class="btn btn-primary mt-3">
           <i class="bi bi-plus-lg"></i> Ajukan Request Pertama
         </a>
       </div>
@@ -113,35 +128,46 @@ function formatDateId($date, $bulan, $hariNames) {
             </thead>
             <tbody>
               <?php foreach ($requests as $r):
-                $status = $r['status'];
-                $statusInfo = isset($statusLabels[$status]) ? $statusLabels[$status] : ['label' => $status, 'class' => 'bg-secondary'];
+                $status = isset($r['status']) ? $r['status'] : '';
+                $statusInfo = isset($statusLabels[$status]) ? $statusLabels[$status] : array('label' => $status, 'class' => 'bg-secondary');
+                
+                // Format date
+                $reqDate = isset($r['requested_date']) ? $r['requested_date'] : '';
+                $ts = strtotime($reqDate);
+                $dayNum = (int)date('w', $ts);
+                $dayOfMonth = (int)date('d', $ts);
+                $monthNum = (int)date('n', $ts);
+                $yearNum = date('Y', $ts);
+                $formattedDate = $hariNames[$dayNum] . ', ' . $dayOfMonth . ' ' . $bulan[$monthNum] . ' ' . $yearNum;
+                
+                $createdAt = isset($r['created_at']) ? date('d/m/Y H:i', strtotime($r['created_at'])) : '-';
+                $reason = isset($r['reason']) && $r['reason'] ? $r['reason'] : '-';
+                $reviewNote = isset($r['review_note']) && $r['review_note'] ? $r['review_note'] : '-';
+                $reviewerName = isset($r['reviewer_name']) && $r['reviewer_name'] ? $r['reviewer_name'] : 'Admin';
+                $reviewedAt = isset($r['reviewed_at']) ? $r['reviewed_at'] : '';
               ?>
                 <tr>
                   <td>
-                    <div class="fw-semibold"><?= formatDateId($r['requested_date'], $bulan, $hariNames) ?></div>
-                    <div class="small text-muted">Diajukan: <?= date('d/m/Y H:i', strtotime($r['created_at'])) ?></div>
+                    <div class="fw-semibold"><?php echo htmlspecialchars($formattedDate); ?></div>
+                    <div class="small text-muted">Diajukan: <?php echo htmlspecialchars($createdAt); ?></div>
                   </td>
-                  <td><?= htmlspecialchars($r['reason'] ?: '-') ?></td>
+                  <td><?php echo htmlspecialchars($reason); ?></td>
                   <td>
-                    <span class="badge <?= $statusInfo['class'] ?>"><?= $statusInfo['label'] ?></span>
+                    <span class="badge <?php echo $statusInfo['class']; ?>"><?php echo $statusInfo['label']; ?></span>
                   </td>
                   <td>
-                    <?php if ($r['reviewed_at']): ?>
-                      <div class="small">
-                        <?= htmlspecialchars($r['review_note'] ?: '-') ?>
-                      </div>
-                      <div class="small text-muted">
-                        oleh <?= htmlspecialchars($r['reviewer_name'] ?: 'Admin') ?>
-                      </div>
+                    <?php if ($reviewedAt): ?>
+                      <div class="small"><?php echo htmlspecialchars($reviewNote); ?></div>
+                      <div class="small text-muted">oleh <?php echo htmlspecialchars($reviewerName); ?></div>
                     <?php else: ?>
                       <span class="text-muted">-</span>
                     <?php endif; ?>
                   </td>
                   <td>
                     <?php if ($status === 'pending'): ?>
-                      <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/requests/delete" class="d-inline" onsubmit="return confirm('Batalkan request ini?');">
-                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf) ?>">
-                        <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
+                      <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/requests/delete" class="d-inline" onsubmit="return confirm('Batalkan request ini?');">
+                        <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
+                        <input type="hidden" name="id" value="<?php echo (int)$r['id']; ?>">
                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Batalkan">
                           <i class="bi bi-x-lg"></i>
                         </button>

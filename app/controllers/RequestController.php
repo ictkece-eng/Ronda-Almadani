@@ -41,7 +41,7 @@ final class RequestController extends Controller
 
         $user = Auth::user();
         $userId = isset($user['id']) ? (int)$user['id'] : 0;
-        $requests = [];
+        $requests = array();
 
         if ($this->pdo) {
             $model = new ScheduleRequestModel($this->pdo);
@@ -91,7 +91,8 @@ final class RequestController extends Controller
             $this->redirect('/requests');
         }
 
-        if (!Csrf::validate($_POST['_csrf'] ?? '')) {
+        $csrfToken = isset($_POST['_csrf']) ? $_POST['_csrf'] : '';
+        if (!Csrf::validate($csrfToken)) {
             $this->flashError('Token tidak valid, silakan coba lagi.');
             $this->redirect('/requests/create');
         }
@@ -148,7 +149,8 @@ final class RequestController extends Controller
             $this->redirect('/requests');
         }
 
-        if (!Csrf::validate($_POST['_csrf'] ?? '')) {
+        $csrfToken = isset($_POST['_csrf']) ? $_POST['_csrf'] : '';
+        if (!Csrf::validate($csrfToken)) {
             $this->flashError('Token tidak valid.');
             $this->redirect('/requests');
         }
