@@ -36,7 +36,7 @@ final class HomeController extends Controller
                 $dbError = $e->getMessage();
             }
         } else {
-            $dbError = 'Database belum dikonfigurasi. Isi DB_* di .env.';
+            $dbError = 'Database belum dikonfigurasi. Set DATABASE_URL atau DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASS. (Local: isi di .env, Vercel: Project Settings → Environment Variables)';
         }
 
         $this->view('home', [
