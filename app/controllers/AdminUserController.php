@@ -23,29 +23,29 @@ final class AdminUserController extends Controller
     {
         Auth::requireRole('admin');
 
-        $items = [];
+        $items = array();
         if ($this->pdo) {
             try {
                 $items = (new UserModel($this->pdo))->all();
             } catch (\Exception $e) {
                 error_log('Admin users index DB error: ' . $e->getMessage());
                 Flash::set('error', 'Gagal memuat data user.');
-                $items = [];
+                $items = array();
             }
         }
 
-        $this->view('admin/users/index', [
+        $this->view('admin/users/index', array(
             'items' => $items,
             'csrf' => Csrf::token(),
-        ]);
+        ));
     }
 
     public function createForm()
     {
         Auth::requireRole('admin');
-        $this->view('admin/users/create', [
+        $this->view('admin/users/create', array(
             'csrf' => Csrf::token(),
-        ]);
+        ));
     }
 
     public function create()
@@ -122,10 +122,10 @@ final class AdminUserController extends Controller
             $this->redirect('/admin/users');
         }
 
-        $this->view('admin/users/edit', [
+        $this->view('admin/users/edit', array(
             'item' => $item,
             'csrf' => Csrf::token(),
-        ]);
+        ));
     }
 
     public function update()

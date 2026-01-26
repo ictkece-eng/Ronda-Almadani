@@ -34,9 +34,9 @@ final class ScheduleModel
             WHERE s.schedule_date BETWEEN :start AND :end
             ORDER BY s.schedule_date ASC
         ');
-        $stmt->execute(['start' => $startDate, 'end' => $endDate]);
+        $stmt->execute(array('start' => $startDate, 'end' => $endDate));
         $rows = $stmt->fetchAll();
-        return $rows ?: [];
+        return $rows ? $rows : array();
     }
 
     /**
@@ -59,9 +59,9 @@ final class ScheduleModel
             WHERE user_id = :uid AND schedule_date BETWEEN :start AND :end
             ORDER BY schedule_date ASC
         ');
-        $stmt->execute(['uid' => (int)$userId, 'start' => $startDate, 'end' => $endDate]);
+        $stmt->execute(array('uid' => (int)$userId, 'start' => $startDate, 'end' => $endDate));
         $rows = $stmt->fetchAll();
-        return $rows ?: [];
+        return $rows ? $rows : array();
     }
 
     /**
@@ -77,41 +77,41 @@ final class ScheduleModel
             WHERE s.schedule_date = :d
             ORDER BY s.id ASC
         ');
-        $stmt->execute(['d' => $date]);
+        $stmt->execute(array('d' => $date));
         return $stmt->fetchAll();
     }
 
     public function find($id)
     {
         $stmt = $this->pdo->prepare('SELECT id, user_id, schedule_date FROM schedules WHERE id = :id LIMIT 1');
-        $stmt->execute(['id' => (int)$id]);
+        $stmt->execute(array('id' => (int)$id));
         $row = $stmt->fetch();
-        return $row ?: null;
+        return $row ? $row : null;
     }
 
     public function create($userId, $scheduleDate)
     {
         $stmt = $this->pdo->prepare('INSERT INTO schedules (user_id, schedule_date) VALUES (:uid, :d)');
-        $stmt->execute([
+        $stmt->execute(array(
             'uid' => (int)$userId,
             'd' => $scheduleDate,
-        ]);
+        ));
     }
 
     public function update($id, $userId, $scheduleDate)
     {
         $stmt = $this->pdo->prepare('UPDATE schedules SET user_id = :uid, schedule_date = :d WHERE id = :id');
-        $stmt->execute([
+        $stmt->execute(array(
             'id' => (int)$id,
             'uid' => (int)$userId,
             'd' => $scheduleDate,
-        ]);
+        ));
     }
 
     public function delete($id)
     {
         $stmt = $this->pdo->prepare('DELETE FROM schedules WHERE id = :id');
-        $stmt->execute(['id' => (int)$id]);
+        $stmt->execute(array('id' => (int)$id));
     }
 
     /**
@@ -124,7 +124,7 @@ final class ScheduleModel
         $endDate = date('Y-m-t', strtotime($startDate));
 
         $stmt = $this->pdo->prepare('DELETE FROM schedules WHERE schedule_date BETWEEN :start AND :end');
-        $stmt->execute(['start' => $startDate, 'end' => $endDate]);
+        $stmt->execute(array('start' => $startDate, 'end' => $endDate));
     }
 
     /**
@@ -161,11 +161,11 @@ final class ScheduleModel
         }
 
         // Group users by blok
-        $blokGroups = [];
+        $blokGroups = array();
         foreach ($users as $user) {
             $blok = isset($user['blok']) && $user['blok'] ? strtoupper(substr($user['blok'], 0, 1)) : 'X';
             if (!isset($blokGroups[$blok])) {
-                $blokGroups[$blok] = [];
+                $blokGroups[$blok] = array();
             }
             $blokGroups[$blok][] = $user;
         }
@@ -180,7 +180,7 @@ final class ScheduleModel
         shuffle($blokNames);
 
         // Flatten users in interleaved blok order (A, B, C, D, A, B, C, D, ...)
-        $sortedUsers = [];
+        $sortedUsers = array();
         $maxPerBlok = 0;
         foreach ($blokGroups as $group) {
             if (count($group) > $maxPerBlok) {
@@ -213,7 +213,7 @@ final class ScheduleModel
             // Assign users to this day
             for ($j = 0; $j < $usersToday && $userIndex < $userCount; $j++) {
                 $user = $sortedUsers[$userIndex];
-                $stmt->execute(['uid' => $user['id'], 'd' => $date]);
+                $stmt->execute(array('uid' => $user['id'], 'd' => $date));
                 $created++;
                 $userIndex++;
             }

@@ -10,6 +10,6 @@ final class AdminController extends Controller
     public function dashboard()
     {
         Auth::requireRole('admin');
-        $this->view('admin/dashboard', []);
+        $this->view('admin/dashboard', array());
     }
 }
