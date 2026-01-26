@@ -6,6 +6,7 @@ require_once __DIR__ . '/../app/core/Env.php';
 
 date_default_timezone_set(\App\Core\Env::get('APP_TIMEZONE', 'Asia/Jakarta'));
 
+// ---- Error handling (avoid blank 500s) ----
 $debug = filter_var(\App\Core\Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOL);
 if ($debug) {
     ini_set('display_errors', '1');
@@ -15,14 +16,114 @@ if ($debug) {
     error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT);
 }
 
+set_exception_handler(function ($e) use ($debug) {
+    $msg = is_object($e) && method_exists($e, 'getMessage') ? $e->getMessage() : 'Unknown error';
+    error_log('Uncaught exception: ' . $msg);
+    http_response_code(500);
+    if ($debug) {
+        echo '<h1>500 Server Error</h1><pre>' . htmlspecialchars($msg) . '</pre>';
+    } else {
+        echo '<h1>500 Server Error</h1><p>Terjadi kesalahan pada server. Silakan coba lagi.</p>';
+    }
+});
+
+set_error_handler(function ($severity, $message, $file, $line) {
+    // Convert PHP warnings/notices into exceptions so they are caught.
+    throw new \ErrorException($message, 0, $severity, $file, $line);
+});
+
+register_shutdown_function(function () use ($debug) {
+    $err = error_get_last();
+    if (!$err) {
+        return;
+    }
+    $fatalTypes = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR];
+    if (!in_array($err['type'], $fatalTypes, true)) {
+        return;
+    }
+    error_log('Fatal error: ' . (isset($err['message']) ? $err['message'] : ''));
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+    if ($debug) {
+        echo '<h1>500 Server Error</h1><pre>' . htmlspecialchars(print_r($err, true)) . '</pre>';
+    } else {
+        echo '<h1>500 Server Error</h1><p>Terjadi kesalahan pada server. Silakan coba lagi.</p>';
+    }
+});
+
+// Load config early (needed if using DB sessions)
+$__appConfig = require __DIR__ . '/config.php';
+
+require_once __DIR__ . '/../app/core/Database.php';
+require_once __DIR__ . '/../app/core/DbSessionHandler.php';
+
+// ---- Session hardening / stability ----
 $sessionName = \App\Core\Env::get('SESSION_NAME', 'RONDA_SESSION');
+$sessionDriver = strtolower(trim(\App\Core\Env::get('SESSION_DRIVER', 'file')));
+$sessionTtl = (int)\App\Core\Env::get('SESSION_TTL', '1440');
+
+ini_set('session.use_only_cookies', '1');
+ini_set('session.use_strict_mode', '1');
+ini_set('session.gc_maxlifetime', (string)$sessionTtl);
+ini_set('session.cookie_httponly', '1');
+
+// Detect HTTPS behind proxies (Vercel sets x-forwarded-proto=https)
+$isHttps = false;
+if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+    $isHttps = true;
+}
+if (!$isHttps && isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https') {
+    $isHttps = true;
+}
+if ($isHttps) {
+    ini_set('session.cookie_secure', '1');
+}
+
+// PHP 5.6 doesn't support SameSite natively; use path hack.
+$cookiePath = '/';
+if (PHP_VERSION_ID < 70300) {
+    // Lax is a good default for regular web apps.
+    session_set_cookie_params(0, $cookiePath . '; samesite=Lax');
+} else {
+    // For newer runtimes.
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => $cookiePath,
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_name($sessionName);
+
+    // If configured, store sessions in DB (recommended for Vercel stability).
+    if ($sessionDriver === 'db') {
+        try {
+            if (is_array($__appConfig) && isset($__appConfig['db']) && is_array($__appConfig['db'])) {
+                $pdoForSession = \App\Core\Database::pdo($__appConfig['db']);
+                $handler = new \App\Core\DbSessionHandler($pdoForSession, $sessionTtl);
+                session_set_save_handler($handler, true);
+            }
+        } catch (\Exception $e) {
+            // Fall back to file sessions if DB is not ready.
+            error_log('DB session handler init failed: ' . $e->getMessage());
+        }
+    }
+
+    // Safer default for serverless: ensure save path exists.
+    if ($sessionDriver !== 'db') {
+        $tmp = sys_get_temp_dir();
+        if (is_string($tmp) && $tmp !== '') {
+            ini_set('session.save_path', $tmp);
+        }
+    }
+
     session_start();
 }
 
-require_once __DIR__ . '/config.php';
-require_once __DIR__ . '/../app/core/Database.php';
 require_once __DIR__ . '/../app/core/Flash.php';
 require_once __DIR__ . '/../app/core/Auth.php';
 require_once __DIR__ . '/../app/core/Csrf.php';
