@@ -16,7 +16,7 @@ final class UserModel
 
     public function findByUsername($username)
     {
-        $stmt = $this->pdo->prepare('SELECT id, username, name, role, password_hash FROM users WHERE username = :u LIMIT 1');
+        $stmt = $this->pdo->prepare('SELECT id, username, name, blok, role, password_hash FROM users WHERE username = :u LIMIT 1');
         $stmt->execute(['u' => $username]);
         $row = $stmt->fetch();
         return $row ?: null;
@@ -24,7 +24,7 @@ final class UserModel
 
     public function findById($id)
     {
-        $stmt = $this->pdo->prepare('SELECT id, username, name, role, password_hash FROM users WHERE id = :id LIMIT 1');
+        $stmt = $this->pdo->prepare('SELECT id, username, name, blok, role, password_hash FROM users WHERE id = :id LIMIT 1');
         $stmt->execute(['id' => (int)$id]);
         $row = $stmt->fetch();
         return $row ?: null;
@@ -36,7 +36,7 @@ final class UserModel
      */
     public function all()
     {
-        $stmt = $this->pdo->query('SELECT id, username, name, role, created_at FROM users ORDER BY id ASC');
+        $stmt = $this->pdo->query('SELECT id, username, name, blok, role, created_at FROM users ORDER BY blok ASC, name ASC');
         $rows = $stmt->fetchAll();
         return $rows ?: [];
     }
@@ -47,42 +47,45 @@ final class UserModel
      */
     public function allNonAdmin()
     {
-        $stmt = $this->pdo->query("SELECT id, username, name, role FROM users WHERE role != 'admin' ORDER BY name ASC");
+        $stmt = $this->pdo->query("SELECT id, username, name, blok, role FROM users WHERE role != 'admin' ORDER BY blok ASC, name ASC");
         $rows = $stmt->fetchAll();
         return $rows ?: [];
     }
 
-    public function create($username, $name, $role, $password)
+    public function create($username, $name, $blok, $role, $password)
     {
         $hash = password_hash($password, PASSWORD_BCRYPT);
-        $stmt = $this->pdo->prepare('INSERT INTO users (username, name, role, password_hash) VALUES (:u, :n, :r, :h)');
+        $stmt = $this->pdo->prepare('INSERT INTO users (username, name, blok, role, password_hash) VALUES (:u, :n, :b, :r, :h)');
         $stmt->execute([
             'u' => (string)$username,
             'n' => (string)$name,
+            'b' => $blok ? (string)$blok : null,
             'r' => (string)$role,
             'h' => $hash,
         ]);
         return $this->pdo->lastInsertId();
     }
 
-    public function update($id, $username, $name, $role, $password = null)
+    public function update($id, $username, $name, $blok, $role, $password = null)
     {
         if ($password !== null && $password !== '') {
             $hash = password_hash($password, PASSWORD_BCRYPT);
-            $stmt = $this->pdo->prepare('UPDATE users SET username = :u, name = :n, role = :r, password_hash = :h WHERE id = :id');
+            $stmt = $this->pdo->prepare('UPDATE users SET username = :u, name = :n, blok = :b, role = :r, password_hash = :h WHERE id = :id');
             $stmt->execute([
                 'id' => (int)$id,
                 'u' => (string)$username,
                 'n' => (string)$name,
+                'b' => $blok ? (string)$blok : null,
                 'r' => (string)$role,
                 'h' => $hash,
             ]);
         } else {
-            $stmt = $this->pdo->prepare('UPDATE users SET username = :u, name = :n, role = :r WHERE id = :id');
+            $stmt = $this->pdo->prepare('UPDATE users SET username = :u, name = :n, blok = :b, role = :r WHERE id = :id');
             $stmt->execute([
                 'id' => (int)$id,
                 'u' => (string)$username,
                 'n' => (string)$name,
+                'b' => $blok ? (string)$blok : null,
                 'r' => (string)$role,
             ]);
         }

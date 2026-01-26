@@ -107,6 +107,7 @@ $hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
               <th>Tanggal</th>
               <th>Hari</th>
               <th>Warga Bertugas</th>
+              <th>Blok</th>
               <th style="width: 80px">Aksi</th>
             </tr>
           </thead>
@@ -128,6 +129,9 @@ $hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
                 <td><?= htmlspecialchars($dayName) ?></td>
                 <td>
                   <span class="badge bg-primary"><?= htmlspecialchars((string)($it['user_name'] ?: $it['username'])) ?></span>
+                </td>
+                <td>
+                  <span class="badge bg-secondary"><?= htmlspecialchars((string)($it['blok'] ?? '-')) ?></span>
                 </td>
                 <td>
                   <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/admin/schedules/delete" class="d-inline" onsubmit="return confirm('Hapus jadwal ini?');">

@@ -29,6 +29,7 @@ $csrf = isset($csrf) ? $csrf : '';
           <th>#</th>
           <th>Username</th>
           <th>Nama</th>
+          <th>Blok</th>
           <th>Role</th>
           <th>Dibuat</th>
           <th class="text-end">Aksi</th>
@@ -40,6 +41,7 @@ $csrf = isset($csrf) ? $csrf : '';
           <td><?= $i + 1 ?></td>
           <td><code><?= htmlspecialchars((string)($it['username'] ?? '')) ?></code></td>
           <td><?= htmlspecialchars((string)($it['name'] ?? '-')) ?></td>
+          <td><span class="badge bg-secondary"><?= htmlspecialchars((string)($it['blok'] ?? '-')) ?></span></td>
           <td>
             <?php if (($it['role'] ?? '') === 'admin'): ?>
               <span class="badge bg-danger">Admin</span>

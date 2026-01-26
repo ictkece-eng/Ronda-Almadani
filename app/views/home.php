@@ -142,7 +142,7 @@ if ($todaySchedule && !$isAdmin) {
                 <tr>
                   <th>Tanggal</th>
                   <th>Hari</th>
-                  <?php if ($isAdmin): ?><th>Warga</th><?php endif; ?>
+                  <?php if ($isAdmin): ?><th>Warga</th><th>Blok</th><?php endif; ?>
                 </tr>
               </thead>
               <tbody>
@@ -162,6 +162,7 @@ if ($todaySchedule && !$isAdmin) {
                     <td><?= $hariNames[$dayNum] ?></td>
                     <?php if ($isAdmin): ?>
                       <td><span class="badge bg-primary"><?= htmlspecialchars($s['user_name'] ?: $s['username']) ?></span></td>
+                      <td><span class="badge bg-secondary"><?= htmlspecialchars((string)($s['blok'] ?? '-')) ?></span></td>
                     <?php endif; ?>
                   </tr>
                 <?php endforeach; ?>

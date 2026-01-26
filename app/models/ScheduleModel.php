@@ -28,7 +28,7 @@ final class ScheduleModel
         $endDate = date('Y-m-t', strtotime($startDate));
 
         $stmt = $this->pdo->prepare('
-            SELECT s.id, s.user_id, s.schedule_date, u.name AS user_name, u.username
+            SELECT s.id, s.user_id, s.schedule_date, u.name AS user_name, u.username, u.blok
             FROM schedules s
             LEFT JOIN users u ON s.user_id = u.id
             WHERE s.schedule_date BETWEEN :start AND :end
@@ -71,7 +71,7 @@ final class ScheduleModel
     public function findByDate($date)
     {
         $stmt = $this->pdo->prepare('
-            SELECT s.id, s.user_id, s.schedule_date, u.name AS user_name, u.username
+            SELECT s.id, s.user_id, s.schedule_date, u.name AS user_name, u.username, u.blok
             FROM schedules s
             LEFT JOIN users u ON s.user_id = u.id
             WHERE s.schedule_date = :d

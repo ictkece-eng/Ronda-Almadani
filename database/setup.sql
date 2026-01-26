@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS users (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   username VARCHAR(50) NOT NULL,
   name VARCHAR(100) NULL,
-  role VARCHAR(20) NOT NULL, -- 'admin' | 'almadani'
+  blok VARCHAR(20) NULL, -- Blok rumah: A, B, C, dll
+  role VARCHAR(20) NOT NULL, -- 'admin' | 'user'
   password_hash VARCHAR(255) NOT NULL,
   created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

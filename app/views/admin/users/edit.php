@@ -39,6 +39,13 @@ $csrf = isset($csrf) ? $csrf : '';
       </div>
 
       <div class="col-md-6">
+        <label for="blok" class="form-label">Blok Rumah</label>
+        <input type="text" class="form-control" id="blok" name="blok" autocomplete="off"
+               value="<?= htmlspecialchars((string)($item['blok'] ?? '')) ?>" placeholder="Contoh: A, B, C">
+        <div class="form-text">Blok perumahan warga</div>
+      </div>
+
+      <div class="col-md-6">
         <label for="role" class="form-label">Role</label>
         <select class="form-select" id="role" name="role">
           <option value="user" <?= ($item['role'] ?? '') !== 'admin' ? 'selected' : '' ?>>User (Warga)</option>

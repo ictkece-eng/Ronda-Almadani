@@ -91,7 +91,7 @@ final class AdminUserController extends Controller
                 $this->redirect('/admin/users/create');
             }
 
-            $model->create($username, $name, $role, $password);
+            $model->create($username, $name, $blok, $role, $password);
             Flash::set('success', 'User berhasil ditambahkan.');
         } catch (\Exception $e) {
             error_log('Create user error: ' . $e->getMessage());
@@ -144,6 +144,7 @@ final class AdminUserController extends Controller
         $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
         $username = isset($_POST['username']) ? trim((string)$_POST['username']) : '';
         $name = isset($_POST['name']) ? trim((string)$_POST['name']) : '';
+        $blok = isset($_POST['blok']) ? trim((string)$_POST['blok']) : '';
         $role = isset($_POST['role']) ? trim((string)$_POST['role']) : 'user';
         $password = isset($_POST['password']) ? (string)$_POST['password'] : '';
 
@@ -172,7 +173,7 @@ final class AdminUserController extends Controller
                 $this->redirect('/admin/users/edit?id=' . $id);
             }
 
-            $model->update($id, $username, $name, $role, $password !== '' ? $password : null);
+            $model->update($id, $username, $name, $blok, $role, $password !== '' ? $password : null);
             Flash::set('success', 'User berhasil diupdate.');
         } catch (\Exception $e) {
             error_log('Update user error: ' . $e->getMessage());
