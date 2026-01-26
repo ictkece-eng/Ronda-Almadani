@@ -94,6 +94,20 @@ final class UserModel
         }
     }
 
+    /**
+     * Simple update - only name, blok, phone
+     */
+    public function updateSimple($id, $name, $blok, $phone)
+    {
+        $stmt = $this->pdo->prepare('UPDATE users SET name = :n, blok = :b, phone = :p WHERE id = :id');
+        $stmt->execute([
+            'id' => (int)$id,
+            'n' => (string)$name,
+            'b' => $blok ? (string)$blok : null,
+            'p' => $phone ? (string)$phone : null,
+        ]);
+    }
+
     public function delete($id)
     {
         $stmt = $this->pdo->prepare('DELETE FROM users WHERE id = :id');

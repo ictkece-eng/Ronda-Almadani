@@ -62,42 +62,41 @@ final class AdminUserController extends Controller
             $this->redirect('/admin/users');
         }
 
-        $username = isset($_POST['username']) ? trim((string)$_POST['username']) : '';
         $name = isset($_POST['name']) ? trim((string)$_POST['name']) : '';
         $blok = isset($_POST['blok']) ? trim((string)$_POST['blok']) : '';
         $phone = isset($_POST['phone']) ? trim((string)$_POST['phone']) : '';
-        $role = isset($_POST['role']) ? trim((string)$_POST['role']) : 'user';
-        $password = isset($_POST['password']) ? (string)$_POST['password'] : '';
+        
+        // Default values
+        $role = 'user';
+        $password = 'password';
 
-        if ($username === '' || $password === '') {
-            Flash::set('error', 'Username dan password wajib diisi.');
+        if ($name === '' || $blok === '' || $phone === '') {
+            Flash::set('error', 'Nama, Blok, dan No HP wajib diisi.');
             $this->redirect('/admin/users/create');
         }
 
-        if (strlen($password) < 6) {
-            Flash::set('error', 'Password minimal 6 karakter.');
-            $this->redirect('/admin/users/create');
-        }
-
-        // Validate role
-        $allowedRoles = ['admin', 'user'];
-        if (!in_array($role, $allowedRoles)) {
-            $role = 'user';
+        // Auto-generate username from name
+        $username = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $name));
+        if ($username === '') {
+            $username = 'user';
         }
 
         try {
             $model = new UserModel($this->pdo);
 
-            if ($model->usernameExists($username)) {
-                Flash::set('error', 'Username sudah digunakan.');
-                $this->redirect('/admin/users/create');
+            // Make username unique by adding number if exists
+            $baseUsername = $username;
+            $counter = 1;
+            while ($model->usernameExists($username)) {
+                $username = $baseUsername . $counter;
+                $counter++;
             }
 
             $model->create($username, $name, $blok, $phone, $role, $password);
-            Flash::set('success', 'User berhasil ditambahkan.');
+            Flash::set('success', 'Warga berhasil ditambahkan. Username: ' . $username);
         } catch (\Exception $e) {
             error_log('Create user error: ' . $e->getMessage());
-            Flash::set('error', 'Gagal menambah user.');
+            Flash::set('error', 'Gagal menambah warga.');
         }
 
         $this->redirect('/admin/users');
@@ -144,44 +143,22 @@ final class AdminUserController extends Controller
         }
 
         $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
-        $username = isset($_POST['username']) ? trim((string)$_POST['username']) : '';
         $name = isset($_POST['name']) ? trim((string)$_POST['name']) : '';
         $blok = isset($_POST['blok']) ? trim((string)$_POST['blok']) : '';
         $phone = isset($_POST['phone']) ? trim((string)$_POST['phone']) : '';
-        $phone = isset($_POST['phone']) ? trim((string)$_POST['phone']) : '';
-        $role = isset($_POST['role']) ? trim((string)$_POST['role']) : 'user';
-        $password = isset($_POST['password']) ? (string)$_POST['password'] : '';
 
-        if ($id <= 0 || $username === '') {
-            Flash::set('error', 'Data tidak lengkap.');
+        if ($id <= 0 || $name === '' || $blok === '' || $phone === '') {
+            Flash::set('error', 'Nama, Blok, dan No HP wajib diisi.');
             $this->redirect('/admin/users');
-        }
-
-        // Validate password if provided
-        if ($password !== '' && strlen($password) < 6) {
-            Flash::set('error', 'Password minimal 6 karakter.');
-            $this->redirect('/admin/users/edit?id=' . $id);
-        }
-
-        // Validate role
-        $allowedRoles = ['admin', 'user'];
-        if (!in_array($role, $allowedRoles)) {
-            $role = 'user';
         }
 
         try {
             $model = new UserModel($this->pdo);
-
-            if ($model->usernameExists($username, $id)) {
-                Flash::set('error', 'Username sudah digunakan.');
-                $this->redirect('/admin/users/edit?id=' . $id);
-            }
-
-            $model->update($id, $username, $name, $blok, $phone, $role, $password !== '' ? $password : null);
-            Flash::set('success', 'User berhasil diupdate.');
+            $model->updateSimple($id, $name, $blok, $phone);
+            Flash::set('success', 'Warga berhasil diupdate.');
         } catch (\Exception $e) {
             error_log('Update user error: ' . $e->getMessage());
-            Flash::set('error', 'Gagal update user.');
+            Flash::set('error', 'Gagal update warga.');
         }
 
         $this->redirect('/admin/users');
