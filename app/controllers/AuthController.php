@@ -20,21 +20,20 @@ final class AuthController extends Controller
         $this->pdo = $pdo;
     }
 
-    public function showUserLogin()
+    /**
+     * Show unified login page
+     */
+    public function showLogin()
     {
-        $this->view('auth/login_user', [
+        $this->view('auth/login', [
             'csrf' => Csrf::token(),
         ]);
     }
 
-    public function showAdminLogin()
-    {
-        $this->view('auth/login_admin', [
-            'csrf' => Csrf::token(),
-        ]);
-    }
-
-    public function loginUser()
+    /**
+     * Handle unified login (auto-detect role from database)
+     */
+    public function login()
     {
         if (!Csrf::verify(isset($_POST['_csrf']) ? $_POST['_csrf'] : null)) {
             Flash::set('error', 'CSRF tidak valid.');
@@ -55,28 +54,24 @@ final class AuthController extends Controller
         }
 
         try {
-            $ok = Auth::attemptLogin(new UserModel($this->pdo), $username, $password, 'almadani');
+            // Login tanpa cek role dulu (biarkan sistem deteksi dari DB)
+            $ok = Auth::attemptLogin(new UserModel($this->pdo), $username, $password, null);
         } catch (\Exception $e) {
-            error_log('Login user DB error: ' . $e->getMessage());
+            error_log('Login DB error: ' . $e->getMessage());
             $debug = filter_var(Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOL);
 
             $dbName = Env::get('DB_NAME', Env::get('DB_DATABASE', ''));
             $dbHost = Env::get('DB_HOST', '');
 
-            $msg = 'Database belum siap. Pastikan tabel sudah dibuat di database yang BENAR.';
+            $msg = 'Database belum siap. Pastikan tabel sudah dibuat.';
 
-            // Detect common causes
             if ($e instanceof \PDOException) {
                 $sqlState = (string)$e->getCode();
                 if ($sqlState === '42S02') {
-                    $msg = 'Database terhubung, tapi tabel belum lengkap (contoh: tabel users tidak ditemukan). Jalankan database/setup.sql atau database/schema.sql + database/seed.sql pada DB yang dipakai app.';
+                    $msg = 'Tabel users tidak ditemukan. Jalankan database/setup.sql di TiDB.';
                 } elseif ($sqlState === '1045') {
-                    $msg = 'Akses database ditolak (username/password salah). Cek DB_USER/DB_PASS atau DATABASE_URL.';
+                    $msg = 'Akses database ditolak. Cek DB_USER/DB_PASS.';
                 }
-            }
-
-            if ($dbHost !== '' || $dbName !== '') {
-                $msg .= ' (DB: ' . ($dbHost !== '' ? $dbHost : '-') . ' / ' . ($dbName !== '' ? $dbName : '-') . ')';
             }
 
             if ($debug) {
@@ -86,73 +81,44 @@ final class AuthController extends Controller
             Flash::set('error', $msg);
             $this->redirect('/login');
         }
+
         if (!$ok) {
             Flash::set('error', 'Login gagal. Cek username/password.');
             $this->redirect('/login');
         }
 
-        Flash::set('success', 'Berhasil login.');
-        $this->redirect('/');
+        // Redirect berdasarkan role
+        $role = Auth::role();
+        if ($role === 'admin') {
+            Flash::set('success', 'Selamat datang, Admin!');
+            $this->redirect('/admin');
+        } else {
+            Flash::set('success', 'Berhasil login.');
+            $this->redirect('/');
+        }
+    }
+
+    /**
+     * Legacy: redirect old routes to unified login
+     */
+    public function showUserLogin()
+    {
+        $this->redirect('/login');
+    }
+
+    public function showAdminLogin()
+    {
+        $this->redirect('/login');
+    }
+
+    public function loginUser()
+    {
+        $this->login();
     }
 
     public function loginAdmin()
     {
-        if (!Csrf::verify(isset($_POST['_csrf']) ? $_POST['_csrf'] : null)) {
-            Flash::set('error', 'CSRF tidak valid.');
-            $this->redirect('/admin/login');
-        }
-
-        if (!$this->pdo) {
-            Flash::set('error', 'Database belum dikonfigurasi.');
-            $this->redirect('/admin/login');
-        }
-
-        $username = isset($_POST['username']) ? trim((string)$_POST['username']) : '';
-        $password = isset($_POST['password']) ? (string)$_POST['password'] : '';
-
-        if ($username === '' || $password === '') {
-            Flash::set('error', 'Username dan password wajib diisi.');
-            $this->redirect('/admin/login');
-        }
-
-        try {
-            $ok = Auth::attemptLogin(new UserModel($this->pdo), $username, $password, 'admin');
-        } catch (\Exception $e) {
-            error_log('Login admin DB error: ' . $e->getMessage());
-            $debug = filter_var(Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOL);
-
-            $dbName = Env::get('DB_NAME', Env::get('DB_DATABASE', ''));
-            $dbHost = Env::get('DB_HOST', '');
-
-            $msg = 'Database belum siap. Pastikan tabel sudah dibuat di database yang BENAR.';
-
-            if ($e instanceof \PDOException) {
-                $sqlState = (string)$e->getCode();
-                if ($sqlState === '42S02') {
-                    $msg = 'Database terhubung, tapi tabel belum lengkap (contoh: tabel users tidak ditemukan). Jalankan database/setup.sql atau database/schema.sql + database/seed.sql pada DB yang dipakai app.';
-                } elseif ($sqlState === '1045') {
-                    $msg = 'Akses database ditolak (username/password salah). Cek DB_USER/DB_PASS atau DATABASE_URL.';
-                }
-            }
-
-            if ($dbHost !== '' || $dbName !== '') {
-                $msg .= ' (DB: ' . ($dbHost !== '' ? $dbHost : '-') . ' / ' . ($dbName !== '' ? $dbName : '-') . ')';
-            }
-
-            if ($debug) {
-                $msg .= ' (' . $e->getMessage() . ')';
-            }
-
-            Flash::set('error', $msg);
-            $this->redirect('/admin/login');
-        }
-        if (!$ok) {
-            Flash::set('error', 'Login admin gagal.');
-            $this->redirect('/admin/login');
-        }
-
-        Flash::set('success', 'Selamat datang admin.');
-        $this->redirect('/admin');
+        $this->login();
     }
 
     public function logout()

@@ -59,7 +59,7 @@ final class Auth
         if (!self::check() || self::role() !== $role) {
             http_response_code(302);
             $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
-            header('Location: ' . $base . '/admin/login');
+            header('Location: ' . $base . '/login');
             exit;
         }
     }

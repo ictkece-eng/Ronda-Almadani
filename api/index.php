@@ -60,11 +60,13 @@ $adminCoordinators = new AdminCoordinatorController($pdo);
 
 $router->get('/', function () use ($home) { $home->index(); });
 
-$router->get('/login', function () use ($auth) { $auth->showUserLogin(); });
-$router->post('/login', function () use ($auth) { $auth->loginUser(); });
+// Unified login (single page for both admin & almadani)
+$router->get('/login', function () use ($auth) { $auth->showLogin(); });
+$router->post('/login', function () use ($auth) { $auth->login(); });
 
-$router->get('/admin/login', function () use ($auth) { $auth->showAdminLogin(); });
-$router->post('/admin/login', function () use ($auth) { $auth->loginAdmin(); });
+// Legacy routes -> redirect to unified login
+$router->get('/admin/login', function () use ($auth) { $auth->showLogin(); });
+$router->post('/admin/login', function () use ($auth) { $auth->login(); });
 
 $router->get('/admin', function () use ($admin) { $admin->dashboard(); });
 

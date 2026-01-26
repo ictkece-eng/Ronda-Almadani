@@ -45,7 +45,7 @@ $role = Auth::role();
         <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($baseUrl) ?>/">Beranda</a></li>
         <?php if (!$user): ?>
           <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($baseUrl) ?>/login">Login User</a></li>
-          <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($baseUrl) ?>/admin/login">Login Admin</a></li>
+          <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($baseUrl) ?>/login">Login</a></li>
         <?php else: ?>
           <?php if ($role === 'admin'): ?>
             <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($baseUrl) ?>/admin">Dashboard</a></li>
@@ -80,7 +80,7 @@ $role = Auth::role();
       <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/">Beranda</a>
       <?php if (!$user): ?>
         <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/login">User</a>
-        <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/admin/login">Admin</a>
+        <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/login">Login</a>
       <?php else: ?>
         <?php if ($role === 'admin'): ?>
           <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/admin">Dashboard</a>
