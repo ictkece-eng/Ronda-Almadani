@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Csrf;
+use App\Core\Env;
 use App\Core\Flash;
 use App\Models\UserModel;
 use PDO;
@@ -53,7 +54,18 @@ final class AuthController extends Controller
             $this->redirect('/login');
         }
 
-        $ok = Auth::attemptLogin(new UserModel($this->pdo), $username, $password, 'almadani');
+        try {
+            $ok = Auth::attemptLogin(new UserModel($this->pdo), $username, $password, 'almadani');
+        } catch (\Exception $e) {
+            error_log('Login user DB error: ' . $e->getMessage());
+            $debug = filter_var(Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOL);
+            $msg = 'Database belum siap. Pastikan sudah menjalankan database/schema.sql dan database/seed.sql.';
+            if ($debug) {
+                $msg .= ' (' . $e->getMessage() . ')';
+            }
+            Flash::set('error', $msg);
+            $this->redirect('/login');
+        }
         if (!$ok) {
             Flash::set('error', 'Login gagal. Cek username/password.');
             $this->redirect('/login');
@@ -83,7 +95,18 @@ final class AuthController extends Controller
             $this->redirect('/admin/login');
         }
 
-        $ok = Auth::attemptLogin(new UserModel($this->pdo), $username, $password, 'admin');
+        try {
+            $ok = Auth::attemptLogin(new UserModel($this->pdo), $username, $password, 'admin');
+        } catch (\Exception $e) {
+            error_log('Login admin DB error: ' . $e->getMessage());
+            $debug = filter_var(Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOL);
+            $msg = 'Database belum siap. Pastikan sudah menjalankan database/schema.sql dan database/seed.sql.';
+            if ($debug) {
+                $msg .= ' (' . $e->getMessage() . ')';
+            }
+            Flash::set('error', $msg);
+            $this->redirect('/admin/login');
+        }
         if (!$ok) {
             Flash::set('error', 'Login admin gagal.');
             $this->redirect('/admin/login');
