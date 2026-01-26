@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Core\Auth;
+use App\Core\Controller;
+use App\Core\Csrf;
+use App\Core\Flash;
+use App\Models\UserModel;
+use PDO;
+
+final class AuthController extends Controller
+{
+    /** @var PDO|null */
+    private $pdo;
+
+    public function __construct($pdo)
+    {
+        $this->pdo = $pdo;
+    }
+
+    public function showUserLogin()
+    {
+        $this->view('auth/login_user', [
+            'csrf' => Csrf::token(),
+        ]);
+    }
+
+    public function showAdminLogin()
+    {
+        $this->view('auth/login_admin', [
+            'csrf' => Csrf::token(),
+        ]);
+    }
+
+    public function loginUser()
+    {
+        if (!Csrf::verify(isset($_POST['_csrf']) ? $_POST['_csrf'] : null)) {
+            Flash::set('error', 'CSRF tidak valid.');
+            $this->redirect('/login');
+        }
+
+        if (!$this->pdo) {
+            Flash::set('error', 'Database belum dikonfigurasi.');
+            $this->redirect('/login');
+        }
+
+        $username = isset($_POST['username']) ? trim((string)$_POST['username']) : '';
+        $password = isset($_POST['password']) ? (string)$_POST['password'] : '';
+
+        if ($username === '' || $password === '') {
+            Flash::set('error', 'Username dan password wajib diisi.');
+            $this->redirect('/login');
+        }
+
+        $ok = Auth::attemptLogin(new UserModel($this->pdo), $username, $password, 'almadani');
+        if (!$ok) {
+            Flash::set('error', 'Login gagal. Cek username/password.');
+            $this->redirect('/login');
+        }
+
+        Flash::set('success', 'Berhasil login.');
+        $this->redirect('/');
+    }
+
+    public function loginAdmin()
+    {
+        if (!Csrf::verify(isset($_POST['_csrf']) ? $_POST['_csrf'] : null)) {
+            Flash::set('error', 'CSRF tidak valid.');
+            $this->redirect('/admin/login');
+        }
+
+        if (!$this->pdo) {
+            Flash::set('error', 'Database belum dikonfigurasi.');
+            $this->redirect('/admin/login');
+        }
+
+        $username = isset($_POST['username']) ? trim((string)$_POST['username']) : '';
+        $password = isset($_POST['password']) ? (string)$_POST['password'] : '';
+
+        if ($username === '' || $password === '') {
+            Flash::set('error', 'Username dan password wajib diisi.');
+            $this->redirect('/admin/login');
+        }
+
+        $ok = Auth::attemptLogin(new UserModel($this->pdo), $username, $password, 'admin');
+        if (!$ok) {
+            Flash::set('error', 'Login admin gagal.');
+            $this->redirect('/admin/login');
+        }
+
+        Flash::set('success', 'Selamat datang admin.');
+        $this->redirect('/admin');
+    }
+
+    public function logout()
+    {
+        Auth::logout();
+        Flash::set('success', 'Logout berhasil.');
+        $this->redirect('/');
+    }
+}
