@@ -13,6 +13,7 @@ define('BASE_URL', '');
 require_once __DIR__ . '/../app/models/UserModel.php';
 require_once __DIR__ . '/../app/models/ScheduleModel.php';
 require_once __DIR__ . '/../app/models/CoordinatorModel.php';
+require_once __DIR__ . '/../app/models/ScheduleRequestModel.php';
 
 require_once __DIR__ . '/../app/controllers/HomeController.php';
 require_once __DIR__ . '/../app/controllers/AuthController.php';
@@ -20,6 +21,8 @@ require_once __DIR__ . '/../app/controllers/AdminController.php';
 require_once __DIR__ . '/../app/controllers/AdminScheduleController.php';
 require_once __DIR__ . '/../app/controllers/AdminCoordinatorController.php';
 require_once __DIR__ . '/../app/controllers/AdminUserController.php';
+require_once __DIR__ . '/../app/controllers/AdminRequestController.php';
+require_once __DIR__ . '/../app/controllers/RequestController.php';
 
 use App\Core\Database;
 use App\Core\Router;
@@ -29,6 +32,8 @@ use App\Controllers\AdminController;
 use App\Controllers\AdminScheduleController;
 use App\Controllers\AdminCoordinatorController;
 use App\Controllers\AdminUserController;
+use App\Controllers\AdminRequestController;
+use App\Controllers\RequestController;
 
 $pdo = null;
 $pdoError = '';
@@ -51,6 +56,8 @@ $admin = new AdminController();
 $adminSchedules = new AdminScheduleController($pdo);
 $adminCoordinators = new AdminCoordinatorController($pdo);
 $adminUsers = new AdminUserController($pdo);
+$adminRequests = new AdminRequestController($pdo, $config);
+$requests = new RequestController($pdo, $config);
 
 $router->get('/', function () use ($home) { $home->index(); });
 
@@ -84,6 +91,17 @@ $router->post('/admin/coordinators/create', function () use ($adminCoordinators)
 $router->get('/admin/coordinators/edit', function () use ($adminCoordinators) { $adminCoordinators->editForm(); });
 $router->post('/admin/coordinators/edit', function () use ($adminCoordinators) { $adminCoordinators->update(); });
 $router->post('/admin/coordinators/delete', function () use ($adminCoordinators) { $adminCoordinators->delete(); });
+
+// Admin Requests (approve/reject user schedule requests)
+$router->get('/admin/requests', function () use ($adminRequests) { $adminRequests->index(); });
+$router->post('/admin/requests/approve', function () use ($adminRequests) { $adminRequests->approve(); });
+$router->post('/admin/requests/reject', function () use ($adminRequests) { $adminRequests->reject(); });
+
+// User Requests (warga request jadwal)
+$router->get('/requests', function () use ($requests) { $requests->index(); });
+$router->get('/requests/create', function () use ($requests) { $requests->create(); });
+$router->post('/requests/store', function () use ($requests) { $requests->store(); });
+$router->post('/requests/delete', function () use ($requests) { $requests->delete(); });
 
 $router->get('/logout', function () use ($auth) { $auth->logout(); });
 

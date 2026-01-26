@@ -71,6 +71,11 @@ if (!$isAdmin) {
             </div>
           </div>
           <div class="text-end">
+            <?php if (!$isAdmin): ?>
+              <a href="<?= htmlspecialchars($baseUrl) ?>/requests" class="btn btn-sm btn-outline-primary mb-2">
+                <i class="bi bi-calendar-plus"></i> Request Jadwal
+              </a>
+            <?php endif; ?>
             <div class="small text-muted">Tanggal: <?= date('d M Y') ?></div>
             <div class="small text-muted"><?= $hariNames[(int)date('w')] ?></div>
           </div>

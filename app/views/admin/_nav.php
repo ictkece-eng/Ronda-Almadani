@@ -22,18 +22,37 @@ $active = function ($startsWith) use ($path) {
     return substr($path, 0, strlen($startsWith)) === $startsWith;
 };
 
+// Get pending request count for badge
+$pendingRequestCount = 0;
+if (isset($GLOBALS['pdo']) && $GLOBALS['pdo']) {
+    try {
+        $stmt = $GLOBALS['pdo']->query("SELECT COUNT(*) FROM schedule_requests WHERE status = 'pending'");
+        $pendingRequestCount = (int)$stmt->fetchColumn();
+    } catch (Exception $e) {
+        // Table might not exist yet
+    }
+}
+
 ?>
 
 <div class="mb-3">
   <ul class="nav nav-pills flex-wrap gap-2">
     <li class="nav-item">
-      <a class="nav-link <?= $active('/admin') && !$active('/admin/schedules') && !$active('/admin/coordinators') && !$active('/admin/users') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin">Dashboard</a>
+      <a class="nav-link <?= $active('/admin') && !$active('/admin/schedules') && !$active('/admin/coordinators') && !$active('/admin/users') && !$active('/admin/requests') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin">Dashboard</a>
     </li>
     <li class="nav-item">
       <a class="nav-link <?= $active('/admin/users') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin/users">Users</a>
     </li>
     <li class="nav-item">
       <a class="nav-link <?= $active('/admin/schedules') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin/schedules">Jadwal</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link <?= $active('/admin/requests') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin/requests">
+        Request
+        <?php if ($pendingRequestCount > 0): ?>
+          <span class="badge bg-danger"><?= $pendingRequestCount ?></span>
+        <?php endif; ?>
+      </a>
     </li>
     <li class="nav-item">
       <a class="nav-link <?= $active('/admin/coordinators') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin/coordinators">Koordinator</a>
