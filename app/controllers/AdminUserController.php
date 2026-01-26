@@ -64,6 +64,8 @@ final class AdminUserController extends Controller
 
         $username = isset($_POST['username']) ? trim((string)$_POST['username']) : '';
         $name = isset($_POST['name']) ? trim((string)$_POST['name']) : '';
+        $blok = isset($_POST['blok']) ? trim((string)$_POST['blok']) : '';
+        $phone = isset($_POST['phone']) ? trim((string)$_POST['phone']) : '';
         $role = isset($_POST['role']) ? trim((string)$_POST['role']) : 'user';
         $password = isset($_POST['password']) ? (string)$_POST['password'] : '';
 
