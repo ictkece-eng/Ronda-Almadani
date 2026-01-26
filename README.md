@@ -31,6 +31,9 @@ Jalankan query dari folder `database/` di client MySQL kamu:
 - `database/schema.sql`
 - `database/seed.sql`
 
+Alternatif paling gampang (sekali jalan):
+- `database/setup.sql` (CREATE DATABASE + schema + seed + tabel `sessions`)
+
 Login default dari seed:
 - Admin: `admin` / `admin12345`
 - User Almadani: `almadani` / `almadani12345`
@@ -61,6 +64,12 @@ Yang kamu lakukan di Vercel:
 2. Di Vercel Project Settings → Environment Variables, set minimal salah satu:
   - `DATABASE_URL` (disarankan)
   - atau `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`
-3. (Opsional) `DB_SSL_CA_PATH` jika kamu menyediakan CA certificate di deployment.
+3. TLS (untuk TiDB Cloud Serverless biasanya wajib):
+  - Cara paling gampang di Vercel: set `DB_SSL_CA_PEM` lalu paste isi file CA (.pem) termasuk baris `BEGIN CERTIFICATE` sampai `END CERTIFICATE`.
+  - Alternatif: `DB_SSL_CA_PATH` jika file CA ikut dideploy.
+4. Untuk stabilitas login/session di serverless, set:
+  - `SESSION_DRIVER=db`
+  - `SESSION_TTL=1440`
+  Pastikan kamu sudah menjalankan `database/schema.sql` (atau `database/setup.sql`) agar tabel `sessions` ada.
 
-Catatan: karena Vercel itu serverless, **session PHP** bisa kurang stabil untuk trafik tinggi (karena instance bisa berganti). Untuk versi produksi serius, biasanya login pakai token/JWT atau session store eksternal.
+Catatan: karena Vercel itu serverless, session file bisa kurang stabil (instance bisa berganti). Project ini sudah mendukung **DB-backed sessions** via `SESSION_DRIVER=db` agar login/CSRF lebih stabil.
