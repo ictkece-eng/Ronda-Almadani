@@ -52,6 +52,8 @@ Project ini sudah disiapkan untuk Vercel dengan:
 - `api/index.php` (serverless entry)
 - `vercel.json` (rewrite semua request ke `api/index.php`)
 
+Catatan penting: Vercel saat ini merekomendasikan **PHP lewat community runtime** `vercel-php` (bukan builder lama `@vercel/php`).
+
 Yang kamu lakukan di Vercel:
 1. Import repo ini ke Vercel.
 2. Di Vercel Project Settings → Environment Variables, set minimal salah satu:
