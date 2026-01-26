@@ -65,8 +65,8 @@ final class ScheduleModel
     }
 
     /**
-     * Get today's schedule
-     * @return array|null
+     * Get schedules for a specific date (multiple users per day)
+     * @return array
      */
     public function findByDate($date)
     {
@@ -75,11 +75,10 @@ final class ScheduleModel
             FROM schedules s
             LEFT JOIN users u ON s.user_id = u.id
             WHERE s.schedule_date = :d
-            LIMIT 1
+            ORDER BY s.id ASC
         ');
         $stmt->execute(['d' => $date]);
-        $row = $stmt->fetch();
-        return $row ?: null;
+        return $stmt->fetchAll();
     }
 
     public function find($id)
@@ -129,8 +128,8 @@ final class ScheduleModel
     }
 
     /**
-     * Generate schedules for a month - distribute dates among users
-     * Ensures that users from the same blok are not scheduled consecutively
+     * Generate schedules for a month - distribute users across days
+     * Multiple users per day (2-3), ensuring different bloks each day
      * @param string $month Format: 'YYYY-MM'
      * @param array $users Array of user data with 'id' and 'blok'
      * @return int Number of schedules created
@@ -146,12 +145,25 @@ final class ScheduleModel
 
         $startDate = $month . '-01';
         $daysInMonth = (int)date('t', strtotime($startDate));
+        $userCount = count($users);
         $created = 0;
+
+        // Calculate users per day distribution
+        // Example: 66 users, 30 days = 2.2 per day
+        // So we need some days with 2 users, some with 3
+        $basePerDay = (int)floor($userCount / $daysInMonth);
+        $extraUsers = $userCount % $daysInMonth;
+        
+        // Minimum 1 user per day
+        if ($basePerDay < 1) {
+            $basePerDay = 1;
+            $extraUsers = 0;
+        }
 
         // Group users by blok
         $blokGroups = [];
         foreach ($users as $user) {
-            $blok = isset($user['blok']) && $user['blok'] ? $user['blok'] : 'X';
+            $blok = isset($user['blok']) && $user['blok'] ? strtoupper(substr($user['blok'], 0, 1)) : 'X';
             if (!isset($blokGroups[$blok])) {
                 $blokGroups[$blok] = [];
             }
@@ -167,41 +179,44 @@ final class ScheduleModel
         $blokNames = array_keys($blokGroups);
         shuffle($blokNames);
 
-        // Create schedule ensuring consecutive days have different bloks
-        $stmt = $this->pdo->prepare('INSERT INTO schedules (user_id, schedule_date) VALUES (:uid, :d)');
+        // Flatten users in interleaved blok order (A, B, C, D, A, B, C, D, ...)
+        $sortedUsers = [];
+        $maxPerBlok = 0;
+        foreach ($blokGroups as $group) {
+            if (count($group) > $maxPerBlok) {
+                $maxPerBlok = count($group);
+            }
+        }
         
-        $lastBlok = null;
-        $blokIndex = 0;
-        $blokPointers = []; // Track which user to pick next from each blok
-        foreach ($blokNames as $blok) {
-            $blokPointers[$blok] = 0;
+        for ($i = 0; $i < $maxPerBlok; $i++) {
+            foreach ($blokNames as $blok) {
+                if (isset($blokGroups[$blok][$i])) {
+                    $sortedUsers[] = $blokGroups[$blok][$i];
+                }
+            }
         }
 
-        for ($day = 1; $day <= $daysInMonth; $day++) {
+        // Distribute users across days
+        $stmt = $this->pdo->prepare('INSERT INTO schedules (user_id, schedule_date) VALUES (:uid, :d)');
+        $userIndex = 0;
+
+        for ($day = 1; $day <= $daysInMonth && $userIndex < $userCount; $day++) {
             $date = $month . '-' . str_pad($day, 2, '0', STR_PAD_LEFT);
             
-            // Find a blok different from last one
-            $attempts = 0;
-            $maxAttempts = count($blokNames);
-            $currentBlok = $blokNames[$blokIndex % count($blokNames)];
-            
-            // Try to find different blok (only if more than 1 blok exists)
-            while ($currentBlok === $lastBlok && $attempts < $maxAttempts && count($blokNames) > 1) {
-                $blokIndex++;
-                $currentBlok = $blokNames[$blokIndex % count($blokNames)];
-                $attempts++;
+            // Determine how many users for this day
+            $usersToday = $basePerDay;
+            if ($extraUsers > 0) {
+                $usersToday++;
+                $extraUsers--;
             }
             
-            // Get next user from this blok
-            $pointer = $blokPointers[$currentBlok];
-            $user = $blokGroups[$currentBlok][$pointer % count($blokGroups[$currentBlok])];
-            $blokPointers[$currentBlok]++;
-            
-            $stmt->execute(['uid' => $user['id'], 'd' => $date]);
-            $created++;
-            
-            $lastBlok = $currentBlok;
-            $blokIndex++;
+            // Assign users to this day
+            for ($j = 0; $j < $usersToday && $userIndex < $userCount; $j++) {
+                $user = $sortedUsers[$userIndex];
+                $stmt->execute(['uid' => $user['id'], 'd' => $date]);
+                $created++;
+                $userIndex++;
+            }
         }
 
         return $created;
