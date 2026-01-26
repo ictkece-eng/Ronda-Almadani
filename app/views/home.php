@@ -29,24 +29,25 @@ $monthNameId = $bulan[$monthNum] . ' ' . $year;
 // Day names
 $hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-// todaySchedule can be array of schedules now (multiple users per day)
-// Convert to array if not already
+// todaySchedule is now array of schedules (multiple users per day)
+// Ensure it's a proper array
 $todaySchedules = [];
-if ($todaySchedule) {
+if ($todaySchedule && is_array($todaySchedule)) {
+    // Check if it's a single schedule (associative) or array of schedules
     if (isset($todaySchedule['id'])) {
-        // Single schedule
+        // Single schedule (old format, just in case)
         $todaySchedules = [$todaySchedule];
-    } else {
-        // Already array of schedules
+    } elseif (isset($todaySchedule[0]) && is_array($todaySchedule[0])) {
+        // Array of schedules
         $todaySchedules = $todaySchedule;
     }
 }
 
 // Check if today is user's turn
 $isMyTurnToday = false;
-if (!$isAdmin) {
+if (!$isAdmin && !empty($todaySchedules)) {
     foreach ($todaySchedules as $ts) {
-        if ((int)($ts['user_id'] ?? 0) === $userId) {
+        if (is_array($ts) && (int)($ts['user_id'] ?? 0) === $userId) {
             $isMyTurnToday = true;
             break;
         }
@@ -117,10 +118,10 @@ if (!$isAdmin) {
               <?php endif; ?>
               <div class="mt-2">
                 Yang bertugas: 
-                <?php foreach ($todaySchedules as $ts): ?>
+                <?php foreach ($todaySchedules as $ts): if (!is_array($ts)) continue; ?>
                   <span class="badge bg-primary me-1">
-                    <?= htmlspecialchars($ts['user_name'] ?: $ts['username']) ?>
-                    <small class="opacity-75">(<?= htmlspecialchars($ts['blok'] ?? '-') ?>)</small>
+                    <?= htmlspecialchars(isset($ts['user_name']) && $ts['user_name'] ? $ts['user_name'] : (isset($ts['username']) ? $ts['username'] : '-')) ?>
+                    <small class="opacity-75">(<?= htmlspecialchars(isset($ts['blok']) ? $ts['blok'] : '-') ?>)</small>
                   </span>
                 <?php endforeach; ?>
               </div>
