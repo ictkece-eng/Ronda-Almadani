@@ -32,9 +32,16 @@ final class HomeController extends Controller
 
         $schedules = [];
         $coordinators = [];
+        $todaySchedule = null;
         $dbError = null;
         $user = Auth::user();
         $isAdmin = Auth::role() === 'admin';
+        $month = isset($_GET['month']) ? $_GET['month'] : date('Y-m');
+
+        // Validate month format
+        if (!preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $month = date('Y-m');
+        }
 
         if ($this->pdo) {
             try {
@@ -42,11 +49,14 @@ final class HomeController extends Controller
                 
                 // Admin bisa lihat semua, user hanya jadwalnya sendiri
                 if ($isAdmin) {
-                    $schedules = $scheduleModel->all();
+                    $schedules = $scheduleModel->all($month);
                 } else {
                     $userId = isset($user['id']) ? (int)$user['id'] : 0;
-                    $schedules = $scheduleModel->findByUserId($userId);
+                    $schedules = $scheduleModel->findByUserId($userId, $month);
                 }
+
+                // Get today's schedule (for any user)
+                $todaySchedule = $scheduleModel->findByDate(date('Y-m-d'));
                 
                 $coordinators = (new CoordinatorModel($this->pdo))->all();
             } catch (Exception $e) {
@@ -64,9 +74,11 @@ final class HomeController extends Controller
             'appName' => isset($this->config['app']['name']) ? $this->config['app']['name'] : 'Ronda Almadani',
             'schedules' => $schedules,
             'coordinators' => $coordinators,
+            'todaySchedule' => $todaySchedule,
             'dbError' => $dbError,
             'user' => $user,
             'isAdmin' => $isAdmin,
+            'month' => $month,
         ]);
     }
 }

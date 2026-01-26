@@ -3,32 +3,36 @@
 $appName = isset($appName) ? $appName : 'Ronda Almadani';
 $schedules = isset($schedules) ? $schedules : [];
 $coordinators = isset($coordinators) ? $coordinators : [];
+$todaySchedule = isset($todaySchedule) ? $todaySchedule : null;
 $dbError = isset($dbError) ? $dbError : null;
 $user = isset($user) ? $user : null;
 $isAdmin = isset($isAdmin) ? $isAdmin : false;
+$month = isset($month) ? $month : date('Y-m');
 
 $userName = $user && isset($user['name']) && $user['name'] !== '' ? $user['name'] : ($user && isset($user['username']) ? $user['username'] : 'User');
+$userId = $user && isset($user['id']) ? (int)$user['id'] : 0;
 
-$dayMap = [
-  1 => 'Senin',
-  2 => 'Selasa',
-  3 => 'Rabu',
-  4 => 'Kamis',
-  5 => 'Jumat',
-  6 => 'Sabtu',
-  7 => 'Minggu',
+// Month navigation
+$prevMonth = date('Y-m', strtotime($month . '-01 -1 month'));
+$nextMonth = date('Y-m', strtotime($month . '-01 +1 month'));
+
+// Indonesian month names
+$bulan = [
+    1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+    5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+    9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
 ];
+$monthNum = (int)date('n', strtotime($month . '-01'));
+$year = date('Y', strtotime($month . '-01'));
+$monthNameId = $bulan[$monthNum] . ' ' . $year;
 
-$todayName = isset($dayMap[(int)date('N')]) ? $dayMap[(int)date('N')] : '';
-$todaySchedule = null;
-if ($todayName !== '' && is_array($schedules)) {
-  foreach ($schedules as $s) {
-    $dn = isset($s['day_name']) ? trim((string)$s['day_name']) : '';
-    if ($dn !== '' && strtolower($dn) === strtolower($todayName)) {
-      $todaySchedule = $s;
-      break;
-    }
-  }
+// Day names
+$hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+// Check if today is user's turn
+$isMyTurnToday = false;
+if ($todaySchedule && !$isAdmin) {
+    $isMyTurnToday = ((int)($todaySchedule['user_id'] ?? 0) === $userId);
 }
 
 ?>
@@ -42,15 +46,15 @@ if ($todayName !== '' && is_array($schedules)) {
             <h1 class="h4 mb-1">Halo, <?= htmlspecialchars($userName) ?>! 👋</h1>
             <div class="text-muted">
               <?php if ($isAdmin): ?>
-                Anda login sebagai <span class="badge bg-danger">Admin</span> - Lihat semua jadwal
+                <span class="badge bg-danger">Admin</span> - Lihat semua jadwal
               <?php else: ?>
-                Ini adalah jadwal ronda Anda
+                Jadwal ronda Anda bulan ini
               <?php endif; ?>
             </div>
           </div>
           <div class="text-end">
             <div class="small text-muted">Tanggal: <?= date('d M Y') ?></div>
-            <div class="small text-muted">Jam: <?= date('H:i') ?> WIB</div>
+            <div class="small text-muted"><?= $hariNames[(int)date('w')] ?></div>
           </div>
         </div>
 
@@ -64,60 +68,143 @@ if ($todayName !== '' && is_array($schedules)) {
     </div>
   </div>
 
+  <!-- Today's Schedule Alert -->
   <div class="col-12">
-    <div class="card card-soft">
+    <div class="card <?= $isMyTurnToday ? 'border-danger bg-danger bg-opacity-10' : 'card-soft' ?>">
       <div class="card-body">
         <div class="d-flex align-items-start justify-content-between gap-3">
           <div>
             <h2 class="h5 mb-1">Jadwal Hari Ini</h2>
-            <div class="text-muted"><?= htmlspecialchars($todayName) ?></div>
+            <div class="text-muted"><?= date('d') ?> <?= $bulan[(int)date('n')] ?> <?= date('Y') ?> (<?= $hariNames[(int)date('w')] ?>)</div>
           </div>
-          <span class="badge rounded-pill badge-soft">Today</span>
+          <?php if ($isMyTurnToday): ?>
+            <span class="badge bg-danger">Giliran Anda!</span>
+          <?php endif; ?>
         </div>
 
         <?php if (!$todaySchedule): ?>
           <div class="mt-3 text-muted">
-            <?php if ($isAdmin): ?>
-              Tidak ada jadwal untuk hari ini.
-            <?php else: ?>
-              Tidak ada jadwal ronda untuk Anda hari ini. 🎉
-            <?php endif; ?>
+            Belum ada jadwal untuk hari ini.
           </div>
         <?php else: ?>
-          <div class="mt-3 p-3 bg-white border rounded-3 border-primary">
+          <div class="mt-3 p-3 bg-white border rounded-3 <?= $isMyTurnToday ? 'border-danger' : '' ?>">
             <div class="fw-semibold">
-              <?= htmlspecialchars((string)(isset($todaySchedule['start_time']) ? $todaySchedule['start_time'] : '')) ?> -
-              <?= htmlspecialchars((string)(isset($todaySchedule['end_time']) ? $todaySchedule['end_time'] : '')) ?>
+              <?php if ($isMyTurnToday): ?>
+                🚨 ANDA bertugas ronda malam ini!
+              <?php else: ?>
+                Yang bertugas: <span class="badge bg-primary"><?= htmlspecialchars($todaySchedule['user_name'] ?: $todaySchedule['username']) ?></span>
+              <?php endif; ?>
             </div>
-            <?php if (!empty($todaySchedule['notes'])): ?>
-              <div class="text-muted small mt-1"><?= htmlspecialchars((string)$todaySchedule['notes']) ?></div>
-            <?php endif; ?>
           </div>
         <?php endif; ?>
       </div>
     </div>
   </div>
 
-  <div class="col-12 col-lg-6">
+  <!-- Month Navigation -->
+  <div class="col-12">
+    <div class="card card-soft">
+      <div class="card-body py-2">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <a class="btn btn-sm btn-outline-secondary" href="?month=<?= $prevMonth ?>">&larr; Sebelumnya</a>
+          <strong class="text-primary"><?= htmlspecialchars($monthNameId) ?></strong>
+          <a class="btn btn-sm btn-outline-secondary" href="?month=<?= $nextMonth ?>">Berikutnya &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
     <div class="card card-soft h-100">
       <div class="card-body">
         <h2 class="h5 mb-3">
           <?php if ($isAdmin): ?>
-            Semua Jadwal Ronda
+            Semua Jadwal - <?= htmlspecialchars($monthNameId) ?>
           <?php else: ?>
-            Jadwal Ronda Saya
+            Jadwal Ronda Saya - <?= htmlspecialchars($monthNameId) ?>
           <?php endif; ?>
         </h2>
 
         <?php if (count($schedules) === 0): ?>
-          <div class="text-muted">
+          <div class="text-center text-muted py-4">
+            <div class="mb-2"><i class="bi bi-calendar-x" style="font-size: 2rem;"></i></div>
             <?php if ($isAdmin): ?>
-              Belum ada jadwal. Tambahkan di menu Admin → Jadwal.
+              <div>Belum ada jadwal bulan ini.</div>
+              <a href="<?= htmlspecialchars($baseUrl) ?>/admin/schedules?month=<?= $month ?>" class="btn btn-primary btn-sm mt-2">Generate Jadwal</a>
             <?php else: ?>
-              Belum ada jadwal ronda untuk Anda. Hubungi Admin untuk penugasan.
+              <div>Tidak ada jadwal ronda untuk Anda bulan ini. 🎉</div>
             <?php endif; ?>
           </div>
         <?php else: ?>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Hari</th>
+                  <?php if ($isAdmin): ?><th>Warga</th><?php endif; ?>
+                </tr>
+              </thead>
+              <tbody>
+                <?php foreach ($schedules as $s): 
+                  $date = $s['schedule_date'];
+                  $dayNum = (int)date('w', strtotime($date));
+                  $isToday = ($date === date('Y-m-d'));
+                  $isPast = ($date < date('Y-m-d'));
+                ?>
+                  <tr class="<?= $isToday ? 'table-primary fw-bold' : ($isPast ? 'text-muted' : '') ?>">
+                    <td>
+                      <?= date('d', strtotime($date)) ?>
+                      <?php if ($isToday): ?>
+                        <span class="badge bg-success">Hari Ini</span>
+                      <?php endif; ?>
+                    </td>
+                    <td><?= $hariNames[$dayNum] ?></td>
+                    <?php if ($isAdmin): ?>
+                      <td><span class="badge bg-primary"><?= htmlspecialchars($s['user_name'] ?: $s['username']) ?></span></td>
+                    <?php endif; ?>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+          
+          <?php if (!$isAdmin): ?>
+            <div class="text-muted small mt-2">
+              Total: <?= count($schedules) ?> hari tugas bulan ini
+            </div>
+          <?php endif; ?>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card card-soft h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Koordinator Ronda</h2>
+
+        <?php if (count($coordinators) === 0): ?>
+          <div class="text-muted">Belum ada data koordinator.</div>
+        <?php else: ?>
+          <div class="vstack gap-2">
+            <?php foreach ($coordinators as $c): ?>
+              <div class="p-2 bg-white border rounded">
+                <div class="fw-semibold"><?= htmlspecialchars((string)($c['name'] ?? '')) ?></div>
+                <div class="small text-muted"><?= htmlspecialchars((string)($c['area'] ?? '')) ?></div>
+                <?php if (!empty($c['phone'])): ?>
+                  <a href="tel:<?= htmlspecialchars((string)$c['phone']) ?>" class="small">
+                    📞 <?= htmlspecialchars((string)$c['phone']) ?>
+                  </a>
+                <?php endif; ?>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+</div>
           <div class="vstack gap-2">
             <?php foreach ($schedules as $s): ?>
               <?php $isToday = ($todayName !== '' && isset($s['day_name']) && strtolower((string)$s['day_name']) === strtolower($todayName)); ?>

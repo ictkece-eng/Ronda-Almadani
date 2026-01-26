@@ -24,10 +24,20 @@ final class AdminScheduleController extends Controller
     {
         Auth::requireRole('admin');
 
+        // Get month from query param or default to current
+        $month = isset($_GET['month']) ? $_GET['month'] : date('Y-m');
+        
+        // Validate month format
+        if (!preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $month = date('Y-m');
+        }
+
         $items = [];
+        $users = [];
         if ($this->pdo) {
             try {
-                $items = (new ScheduleModel($this->pdo))->all();
+                $items = (new ScheduleModel($this->pdo))->all($month);
+                $users = (new UserModel($this->pdo))->allNonAdmin();
             } catch (\Exception $e) {
                 error_log('Admin schedules index DB error: ' . $e->getMessage());
                 Flash::set('error', 'Database belum siap.');
@@ -37,136 +47,63 @@ final class AdminScheduleController extends Controller
 
         $this->view('admin/schedules/index', [
             'items' => $items,
+            'users' => $users,
+            'month' => $month,
             'csrf' => Csrf::token(),
         ]);
     }
 
-    public function createForm()
+    /**
+     * Generate schedules for a month
+     */
+    public function generate()
     {
         Auth::requireRole('admin');
+
+        if (!Csrf::verify(isset($_POST['_csrf']) ? $_POST['_csrf'] : null)) {
+            Flash::set('error', 'CSRF tidak valid.');
+            $this->redirect('/admin/schedules');
+        }
+
+        if (!$this->pdo) {
+            Flash::set('error', 'Database belum dikonfigurasi.');
+            $this->redirect('/admin/schedules');
+        }
+
+        $month = isset($_POST['month']) ? $_POST['month'] : date('Y-m');
         
-        $users = [];
-        if ($this->pdo) {
-            try {
-                $users = (new UserModel($this->pdo))->allNonAdmin();
-            } catch (\Exception $e) {
-                $users = [];
+        // Validate month format
+        if (!preg_match('/^\d{4}-\d{2}$/', $month)) {
+            Flash::set('error', 'Format bulan tidak valid.');
+            $this->redirect('/admin/schedules');
+        }
+
+        try {
+            $userModel = new UserModel($this->pdo);
+            $scheduleModel = new ScheduleModel($this->pdo);
+
+            // Get all non-admin users
+            $users = $userModel->allNonAdmin();
+            
+            if (empty($users)) {
+                Flash::set('error', 'Tidak ada warga (user) untuk dijadwalkan. Tambahkan user dulu.');
+                $this->redirect('/admin/schedules?month=' . $month);
             }
-        }
-        
-        $this->view('admin/schedules/create', [
-            'csrf' => Csrf::token(),
-            'users' => $users,
-        ]);
-    }
 
-    public function create()
-    {
-        Auth::requireRole('admin');
+            $userIds = array_map(function($u) { return (int)$u['id']; }, $users);
+            
+            // Shuffle for randomness each month
+            shuffle($userIds);
 
-        if (!Csrf::verify(isset($_POST['_csrf']) ? $_POST['_csrf'] : null)) {
-            Flash::set('error', 'CSRF tidak valid.');
-            $this->redirect('/admin/schedules');
-        }
-
-        if (!$this->pdo) {
-            Flash::set('error', 'Database belum dikonfigurasi.');
-            $this->redirect('/admin/schedules');
-        }
-
-        $userId = isset($_POST['user_id']) && $_POST['user_id'] !== '' ? (int)$_POST['user_id'] : null;
-        $day = isset($_POST['day_name']) ? trim((string)$_POST['day_name']) : '';
-        $start = isset($_POST['start_time']) ? trim((string)$_POST['start_time']) : '';
-        $end = isset($_POST['end_time']) ? trim((string)$_POST['end_time']) : '';
-        $notes = isset($_POST['notes']) ? trim((string)$_POST['notes']) : '';
-        $sort = isset($_POST['sort_order']) ? (int)$_POST['sort_order'] : 0;
-
-        if ($day === '' || $start === '' || $end === '') {
-            Flash::set('error', 'Hari, jam mulai, jam selesai wajib diisi.');
-            $this->redirect('/admin/schedules/create');
-        }
-
-        try {
-            (new ScheduleModel($this->pdo))->create($userId, $sort, $day, $start, $end, $notes);
+            $created = $scheduleModel->generateForMonth($month, $userIds);
+            
+            Flash::set('success', 'Berhasil generate ' . $created . ' jadwal untuk bulan ' . $month);
         } catch (\Exception $e) {
-            error_log('Admin schedules create DB error: ' . $e->getMessage());
-            Flash::set('error', 'Gagal menambah jadwal.');
-            $this->redirect('/admin/schedules');
-        }
-        Flash::set('success', 'Jadwal berhasil ditambahkan.');
-        $this->redirect('/admin/schedules');
-    }
-
-    public function editForm()
-    {
-        Auth::requireRole('admin');
-
-        if (!$this->pdo) {
-            Flash::set('error', 'Database belum dikonfigurasi.');
-            $this->redirect('/admin/schedules');
+            error_log('Generate schedules error: ' . $e->getMessage());
+            Flash::set('error', 'Gagal generate jadwal: ' . $e->getMessage());
         }
 
-        $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
-        $item = null;
-        $users = [];
-        
-        try {
-            $item = (new ScheduleModel($this->pdo))->find($id);
-            $users = (new UserModel($this->pdo))->allNonAdmin();
-        } catch (\Exception $e) {
-            error_log('Admin schedules editForm DB error: ' . $e->getMessage());
-            Flash::set('error', 'Database belum siap.');
-            $this->redirect('/admin/schedules');
-        }
-        
-        if (!$item) {
-            Flash::set('error', 'Data tidak ditemukan.');
-            $this->redirect('/admin/schedules');
-        }
-
-        $this->view('admin/schedules/edit', [
-            'item' => $item,
-            'users' => $users,
-            'csrf' => Csrf::token(),
-        ]);
-    }
-
-    public function update()
-    {
-        Auth::requireRole('admin');
-
-        if (!Csrf::verify(isset($_POST['_csrf']) ? $_POST['_csrf'] : null)) {
-            Flash::set('error', 'CSRF tidak valid.');
-            $this->redirect('/admin/schedules');
-        }
-
-        if (!$this->pdo) {
-            Flash::set('error', 'Database belum dikonfigurasi.');
-            $this->redirect('/admin/schedules');
-        }
-
-        $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
-        $userId = isset($_POST['user_id']) && $_POST['user_id'] !== '' ? (int)$_POST['user_id'] : null;
-        $day = isset($_POST['day_name']) ? trim((string)$_POST['day_name']) : '';
-        $start = isset($_POST['start_time']) ? trim((string)$_POST['start_time']) : '';
-        $end = isset($_POST['end_time']) ? trim((string)$_POST['end_time']) : '';
-        $notes = isset($_POST['notes']) ? trim((string)$_POST['notes']) : '';
-        $sort = isset($_POST['sort_order']) ? (int)$_POST['sort_order'] : 0;
-
-        if ($id <= 0 || $day === '' || $start === '' || $end === '') {
-            Flash::set('error', 'Input tidak valid.');
-            $this->redirect('/admin/schedules');
-        }
-
-        try {
-            (new ScheduleModel($this->pdo))->update($id, $userId, $sort, $day, $start, $end, $notes);
-        } catch (\Exception $e) {
-            error_log('Admin schedules update DB error: ' . $e->getMessage());
-            Flash::set('error', 'Gagal mengupdate jadwal.');
-            $this->redirect('/admin/schedules');
-        }
-        Flash::set('success', 'Jadwal berhasil diupdate.');
-        $this->redirect('/admin/schedules');
+        $this->redirect('/admin/schedules?month=' . $month);
     }
 
     public function delete()
@@ -184,6 +121,8 @@ final class AdminScheduleController extends Controller
         }
 
         $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+        $month = isset($_POST['month']) ? $_POST['month'] : date('Y-m');
+
         if ($id > 0) {
             try {
                 (new ScheduleModel($this->pdo))->delete($id);
@@ -194,6 +133,36 @@ final class AdminScheduleController extends Controller
             }
         }
 
-        $this->redirect('/admin/schedules');
+        $this->redirect('/admin/schedules?month=' . $month);
+    }
+
+    /**
+     * Clear all schedules for a month
+     */
+    public function clear()
+    {
+        Auth::requireRole('admin');
+
+        if (!Csrf::verify(isset($_POST['_csrf']) ? $_POST['_csrf'] : null)) {
+            Flash::set('error', 'CSRF tidak valid.');
+            $this->redirect('/admin/schedules');
+        }
+
+        if (!$this->pdo) {
+            Flash::set('error', 'Database belum dikonfigurasi.');
+            $this->redirect('/admin/schedules');
+        }
+
+        $month = isset($_POST['month']) ? $_POST['month'] : date('Y-m');
+
+        try {
+            (new ScheduleModel($this->pdo))->deleteByMonth($month);
+            Flash::set('success', 'Semua jadwal bulan ' . $month . ' berhasil dihapus.');
+        } catch (\Exception $e) {
+            error_log('Clear schedules error: ' . $e->getMessage());
+            Flash::set('error', 'Gagal menghapus jadwal.');
+        }
+
+        $this->redirect('/admin/schedules?month=' . $month);
     }
 }

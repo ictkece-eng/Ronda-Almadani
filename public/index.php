@@ -77,12 +77,11 @@ $router->get('/admin/users/edit', function () use ($adminUsers) { $adminUsers->e
 $router->post('/admin/users/edit', function () use ($adminUsers) { $adminUsers->update(); });
 $router->post('/admin/users/delete', function () use ($adminUsers) { $adminUsers->delete(); });
 
+// Admin Schedules (simplified - generate based)
 $router->get('/admin/schedules', function () use ($adminSchedules) { $adminSchedules->index(); });
-$router->get('/admin/schedules/create', function () use ($adminSchedules) { $adminSchedules->createForm(); });
-$router->post('/admin/schedules/create', function () use ($adminSchedules) { $adminSchedules->create(); });
-$router->get('/admin/schedules/edit', function () use ($adminSchedules) { $adminSchedules->editForm(); });
-$router->post('/admin/schedules/edit', function () use ($adminSchedules) { $adminSchedules->update(); });
+$router->post('/admin/schedules/generate', function () use ($adminSchedules) { $adminSchedules->generate(); });
 $router->post('/admin/schedules/delete', function () use ($adminSchedules) { $adminSchedules->delete(); });
+$router->post('/admin/schedules/clear', function () use ($adminSchedules) { $adminSchedules->clear(); });
 
 $router->get('/admin/coordinators', function () use ($adminCoordinators) { $adminCoordinators->index(); });
 $router->get('/admin/coordinators/create', function () use ($adminCoordinators) { $adminCoordinators->createForm(); });

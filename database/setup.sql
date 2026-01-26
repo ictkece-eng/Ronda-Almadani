@@ -21,14 +21,12 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS schedules (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  user_id BIGINT UNSIGNED NULL,
-  sort_order INT NOT NULL DEFAULT 0,
-  day_name VARCHAR(20) NOT NULL,
-  start_time VARCHAR(10) NOT NULL,
-  end_time VARCHAR(10) NOT NULL,
-  notes VARCHAR(120) NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  schedule_date DATE NOT NULL,
   PRIMARY KEY (id),
-  KEY idx_schedules_user_id (user_id)
+  KEY idx_schedules_user_id (user_id),
+  KEY idx_schedules_date (schedule_date),
+  UNIQUE KEY uq_schedule_date (schedule_date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS coordinators (
@@ -57,35 +55,6 @@ ON DUPLICATE KEY UPDATE
   name = VALUES(name),
   role = VALUES(role),
   password_hash = VALUES(password_hash);
-
--- Schedules (insert if not exists)
-INSERT INTO schedules (sort_order, day_name, start_time, end_time, notes)
-SELECT 1, 'Senin',  '22:00', '02:00', 'Shift 1'
-WHERE NOT EXISTS (SELECT 1 FROM schedules WHERE day_name='Senin' AND start_time='22:00' AND end_time='02:00');
-
-INSERT INTO schedules (sort_order, day_name, start_time, end_time, notes)
-SELECT 2, 'Selasa', '22:00', '02:00', 'Shift 1'
-WHERE NOT EXISTS (SELECT 1 FROM schedules WHERE day_name='Selasa' AND start_time='22:00' AND end_time='02:00');
-
-INSERT INTO schedules (sort_order, day_name, start_time, end_time, notes)
-SELECT 3, 'Rabu',   '22:00', '02:00', 'Shift 1'
-WHERE NOT EXISTS (SELECT 1 FROM schedules WHERE day_name='Rabu' AND start_time='22:00' AND end_time='02:00');
-
-INSERT INTO schedules (sort_order, day_name, start_time, end_time, notes)
-SELECT 4, 'Kamis',  '22:00', '02:00', 'Shift 1'
-WHERE NOT EXISTS (SELECT 1 FROM schedules WHERE day_name='Kamis' AND start_time='22:00' AND end_time='02:00');
-
-INSERT INTO schedules (sort_order, day_name, start_time, end_time, notes)
-SELECT 5, 'Jumat',  '22:00', '02:00', 'Shift 1'
-WHERE NOT EXISTS (SELECT 1 FROM schedules WHERE day_name='Jumat' AND start_time='22:00' AND end_time='02:00');
-
-INSERT INTO schedules (sort_order, day_name, start_time, end_time, notes)
-SELECT 6, 'Sabtu',  '22:00', '02:00', 'Shift 1'
-WHERE NOT EXISTS (SELECT 1 FROM schedules WHERE day_name='Sabtu' AND start_time='22:00' AND end_time='02:00');
-
-INSERT INTO schedules (sort_order, day_name, start_time, end_time, notes)
-SELECT 7, 'Minggu', '22:00', '02:00', 'Shift 1'
-WHERE NOT EXISTS (SELECT 1 FROM schedules WHERE day_name='Minggu' AND start_time='22:00' AND end_time='02:00');
 
 -- Coordinators (insert if not exists by name)
 INSERT INTO coordinators (name, phone, area)
