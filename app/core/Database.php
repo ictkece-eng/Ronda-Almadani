@@ -25,6 +25,9 @@ final class Database
         $user = isset($config['user']) ? (string)$config['user'] : '';
         $pass = isset($config['pass']) ? (string)$config['pass'] : '';
         $sslCa = isset($config['ssl_ca_path']) ? (string)$config['ssl_ca_path'] : '';
+        $sslCaPem = isset($config['ssl_ca_pem']) ? (string)$config['ssl_ca_pem'] : '';
+        $sslRequiredRaw = isset($config['ssl_required']) ? (string)$config['ssl_required'] : '';
+        $sslVerifyRaw = isset($config['ssl_verify_server_cert']) ? (string)$config['ssl_verify_server_cert'] : '';
 
         if ($host === '' || $name === '' || $user === '') {
             throw new PDOException('Database config incomplete. Please set DATABASE_URL or DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS (and optionally DB_SSL_CA_PATH for TLS).');
@@ -38,11 +41,45 @@ final class Database
             PDO::ATTR_EMULATE_PREPARES => false,
         ];
 
-        // Optional TLS CA
-        if ($sslCa !== '') {
-            $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
-            // For some setups you may also need:
-            // $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+        // ---- TLS / SSL (required by TiDB Cloud Serverless) ----
+        // Auto-require SSL when connecting to TiDB Cloud.
+        $autoRequireSsl = ($host !== '' && strpos(strtolower($host), 'tidbcloud.com') !== false);
+        $sslRequired = $autoRequireSsl;
+        if ($sslRequiredRaw !== '') {
+            $v = strtolower(trim($sslRequiredRaw));
+            $sslRequired = ($v === '1' || $v === 'true' || $v === 'yes' || $v === 'on');
+        }
+
+        // Decide whether to verify server cert.
+        // If a CA is provided, verifying is generally safe; otherwise default to not verifying
+        // (still encrypted) to prevent connection failures.
+        $sslVerify = ($sslCa !== '' || $sslCaPem !== '');
+        if ($sslVerifyRaw !== '') {
+            $v2 = strtolower(trim($sslVerifyRaw));
+            $sslVerify = ($v2 === '1' || $v2 === 'true' || $v2 === 'yes' || $v2 === 'on');
+        }
+
+        if ($sslRequired) {
+            // If CA PEM is provided via env, write it to a temp file and use it.
+            if ($sslCa === '' && $sslCaPem !== '') {
+                $tmpDir = sys_get_temp_dir();
+                $tmpFile = rtrim($tmpDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'tidb-ca-' . uniqid('', true) . '.pem';
+                // Best effort; if it fails we still try to continue with SSL without CA.
+                @file_put_contents($tmpFile, $sslCaPem);
+                if (is_file($tmpFile)) {
+                    $sslCa = $tmpFile;
+                }
+            }
+
+            // Provide CA if available
+            if ($sslCa !== '' && defined('PDO::MYSQL_ATTR_SSL_CA')) {
+                $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+            }
+
+            // Force SSL negotiation; disable verification if no CA / user requested it.
+            if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
+                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = $sslVerify ? true : false;
+            }
         }
 
         self::$pdo = new PDO($dsn, $user, $pass, $options);
