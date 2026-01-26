@@ -23,29 +23,29 @@ final class AdminCoordinatorController extends Controller
     {
         Auth::requireRole('admin');
 
-        $items = [];
+        $items = array();
         if ($this->pdo) {
             try {
                 $items = (new CoordinatorModel($this->pdo))->all();
             } catch (\Exception $e) {
                 error_log('Admin coordinators index DB error: ' . $e->getMessage());
                 Flash::set('error', 'Database belum siap. Pastikan sudah menjalankan database/schema.sql dan database/seed.sql.');
-                $items = [];
+                $items = array();
             }
         }
 
-        $this->view('admin/coordinators/index', [
+        $this->view('admin/coordinators/index', array(
             'items' => $items,
             'csrf' => Csrf::token(),
-        ]);
+        ));
     }
 
     public function createForm()
     {
         Auth::requireRole('admin');
-        $this->view('admin/coordinators/create', [
+        $this->view('admin/coordinators/create', array(
             'csrf' => Csrf::token(),
-        ]);
+        ));
     }
 
     public function create()
@@ -104,10 +104,10 @@ final class AdminCoordinatorController extends Controller
             $this->redirect('/admin/coordinators');
         }
 
-        $this->view('admin/coordinators/edit', [
+        $this->view('admin/coordinators/edit', array(
             'item' => $item,
             'csrf' => Csrf::token(),
-        ]);
+        ));
     }
 
     public function update()

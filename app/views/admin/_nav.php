@@ -33,32 +33,38 @@ if (isset($GLOBALS['pdo']) && $GLOBALS['pdo']) {
     }
 }
 
+$dashboardActive = $active('/admin') && !$active('/admin/schedules') && !$active('/admin/coordinators') && !$active('/admin/users') && !$active('/admin/requests');
+$usersActive = $active('/admin/users');
+$schedulesActive = $active('/admin/schedules');
+$requestsActive = $active('/admin/requests');
+$coordinatorsActive = $active('/admin/coordinators');
+
 ?>
 
 <div class="mb-3">
   <ul class="nav nav-pills flex-wrap gap-2">
     <li class="nav-item">
-      <a class="nav-link <?= $active('/admin') && !$active('/admin/schedules') && !$active('/admin/coordinators') && !$active('/admin/users') && !$active('/admin/requests') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin">Dashboard</a>
+      <a class="nav-link <?php echo $dashboardActive ? 'active' : ''; ?>" href="<?php echo htmlspecialchars($baseUrl); ?>/admin">Dashboard</a>
     </li>
     <li class="nav-item">
-      <a class="nav-link <?= $active('/admin/users') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin/users">Users</a>
+      <a class="nav-link <?php echo $usersActive ? 'active' : ''; ?>" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users">Users</a>
     </li>
     <li class="nav-item">
-      <a class="nav-link <?= $active('/admin/schedules') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin/schedules">Jadwal</a>
+      <a class="nav-link <?php echo $schedulesActive ? 'active' : ''; ?>" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/schedules">Jadwal</a>
     </li>
     <li class="nav-item">
-      <a class="nav-link <?= $active('/admin/requests') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin/requests">
+      <a class="nav-link <?php echo $requestsActive ? 'active' : ''; ?>" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/requests">
         Request
         <?php if ($pendingRequestCount > 0): ?>
-          <span class="badge bg-danger"><?= $pendingRequestCount ?></span>
+          <span class="badge bg-danger"><?php echo $pendingRequestCount; ?></span>
         <?php endif; ?>
       </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link <?= $active('/admin/coordinators') ? 'active' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>/admin/coordinators">Koordinator</a>
+      <a class="nav-link <?php echo $coordinatorsActive ? 'active' : ''; ?>" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/coordinators">Koordinator</a>
     </li>
     <li class="nav-item ms-auto">
-      <a class="nav-link" href="<?= htmlspecialchars($baseUrl) ?>/">Beranda</a>
+      <a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/">Beranda</a>
     </li>
   </ul>
 </div>

@@ -5,10 +5,10 @@ namespace App\Core;
 final class Router
 {
     /** @var array<string,array<string,callable>> */
-    private $routes = [
-        'GET' => [],
-        'POST' => [],
-    ];
+    private $routes = array(
+        'GET' => array(),
+        'POST' => array(),
+    );
 
     public function get($path, callable $handler)
     {

@@ -6,7 +6,7 @@
  */
 
 $baseUrl = isset($baseUrl) ? $baseUrl : '';
-$items = isset($items) ? $items : [];
+$items = isset($items) ? $items : array();
 $csrf = isset($csrf) ? $csrf : '';
 ?>
 
@@ -14,7 +14,7 @@ $csrf = isset($csrf) ? $csrf : '';
 
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h4 class="mb-0">Data Warga</h4>
-  <a class="btn btn-primary" href="<?= htmlspecialchars($baseUrl) ?>/admin/users/create">
+  <a class="btn btn-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/create">
     <i class="bi bi-plus-lg"></i> Tambah Warga
   </a>
 </div>
@@ -34,20 +34,28 @@ $csrf = isset($csrf) ? $csrf : '';
         </tr>
       </thead>
       <tbody>
-        <?php foreach ($items as $i => $it): ?>
-        <?php if (($it['role'] ?? '') === 'admin') continue; // Skip admin ?>
+        <?php 
+        $num = 0;
+        foreach ($items as $it): 
+          $role = isset($it['role']) ? $it['role'] : '';
+          if ($role === 'admin') continue; // Skip admin
+          $num++;
+          $name = isset($it['name']) && $it['name'] ? $it['name'] : '-';
+          $blok = isset($it['blok']) && $it['blok'] ? $it['blok'] : '-';
+          $phone = isset($it['phone']) && $it['phone'] ? $it['phone'] : '-';
+        ?>
         <tr>
-          <td><?= $i + 1 ?></td>
-          <td><?= htmlspecialchars((string)($it['name'] ?? '-')) ?></td>
-          <td><span class="badge bg-secondary"><?= htmlspecialchars((string)($it['blok'] ?? '-')) ?></span></td>
-          <td><?= htmlspecialchars((string)($it['phone'] ?? '-')) ?></td>
+          <td><?php echo $num; ?></td>
+          <td><?php echo htmlspecialchars($name); ?></td>
+          <td><span class="badge bg-secondary"><?php echo htmlspecialchars($blok); ?></span></td>
+          <td><?php echo htmlspecialchars($phone); ?></td>
           <td class="text-end">
-            <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/admin/users/edit?id=<?= (int)$it['id'] ?>">
+            <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/edit?id=<?php echo (int)$it['id']; ?>">
               <i class="bi bi-pencil"></i>
             </a>
-            <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/admin/users/delete" class="d-inline" onsubmit="return confirm('Hapus warga ini?');">
-              <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf) ?>">
-              <input type="hidden" name="id" value="<?= (int)$it['id'] ?>">
+            <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/delete" class="d-inline" onsubmit="return confirm('Hapus warga ini?');">
+              <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
+              <input type="hidden" name="id" value="<?php echo (int)$it['id']; ?>">
               <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
             </form>
           </td>
@@ -56,5 +64,12 @@ $csrf = isset($csrf) ? $csrf : '';
       </tbody>
     </table>
   </div>
-  <div class="text-muted small">Total: <?= count(array_filter($items, function($it) { return ($it['role'] ?? '') !== 'admin'; })) ?> warga</div>
+  <?php 
+  $count = 0;
+  foreach ($items as $it) {
+    $role = isset($it['role']) ? $it['role'] : '';
+    if ($role !== 'admin') $count++;
+  }
+  ?>
+  <div class="text-muted small">Total: <?php echo $count; ?> warga</div>
 <?php endif; ?>

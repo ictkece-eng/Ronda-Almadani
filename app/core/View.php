@@ -7,7 +7,7 @@ final class View
     /**
      * @param array<string,mixed> $data
      */
-    public static function render($view, array $data = [])
+    public static function render($view, array $data = array())
     {
         $viewFile = __DIR__ . '/../views/' . $view . '.php';
         if (!is_file($viewFile)) {

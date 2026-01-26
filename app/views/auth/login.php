@@ -15,8 +15,8 @@ $csrf = isset($csrf) ? $csrf : '';
           <div class="text-muted">Masuk ke aplikasi Ronda Almadani</div>
         </div>
 
-        <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/login" class="vstack gap-3">
-          <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf) ?>">
+        <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/login" class="vstack gap-3">
+          <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
           
           <div>
             <label class="form-label">Username</label>

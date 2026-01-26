@@ -30,8 +30,8 @@ final class HomeController extends Controller
             $this->redirect('/login');
         }
 
-        $schedules = [];
-        $coordinators = [];
+        $schedules = array();
+        $coordinators = array();
         $todaySchedule = null;
         $dbError = null;
         $user = Auth::user();

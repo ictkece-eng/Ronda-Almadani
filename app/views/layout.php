@@ -18,7 +18,7 @@ $role = Auth::role();
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d6efd">
-  <title><?= htmlspecialchars($title) ?></title>
+  <title><?php echo htmlspecialchars($title); ?></title>
 
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 
@@ -34,7 +34,7 @@ $role = Auth::role();
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
   <div class="container app-shell">
-    <a class="navbar-brand fw-semibold" href="<?= htmlspecialchars($baseUrl) ?>/"><?= htmlspecialchars($appName) ?></a>
+    <a class="navbar-brand fw-semibold" href="<?php echo htmlspecialchars($baseUrl); ?>/"><?php echo htmlspecialchars($appName); ?></a>
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNav" aria-controls="topNav" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
@@ -42,15 +42,15 @@ $role = Auth::role();
 
     <div class="collapse navbar-collapse" id="topNav">
       <ul class="navbar-nav ms-auto">
-        <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($baseUrl) ?>/">Beranda</a></li>
+        <li class="nav-item"><a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/">Beranda</a></li>
         <?php if (!$user): ?>
-          <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($baseUrl) ?>/login">Login User</a></li>
-          <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($baseUrl) ?>/login">Login</a></li>
+          <li class="nav-item"><a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/login">Login User</a></li>
+          <li class="nav-item"><a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/login">Login</a></li>
         <?php else: ?>
           <?php if ($role === 'admin'): ?>
-            <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($baseUrl) ?>/admin">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/admin">Dashboard</a></li>
           <?php endif; ?>
-          <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($baseUrl) ?>/logout">Logout</a></li>
+          <li class="nav-item"><a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/logout">Logout</a></li>
         <?php endif; ?>
       </ul>
     </div>
@@ -59,15 +59,19 @@ $role = Auth::role();
 
 <main class="container app-shell py-4">
   <?php if ($flashSuccess): ?>
-    <div class="alert alert-success"><?= htmlspecialchars($flashSuccess) ?></div>
+    <div class="alert alert-success"><?php echo htmlspecialchars($flashSuccess); ?></div>
   <?php endif; ?>
   <?php if ($flashError): ?>
-    <div class="alert alert-danger"><?= htmlspecialchars($flashError) ?></div>
+    <div class="alert alert-danger"><?php echo htmlspecialchars($flashError); ?></div>
   <?php endif; ?>
 
   <?php if ($user): ?>
     <div class="mb-3">
-      <span class="badge rounded-pill badge-soft">Login sebagai: <?= htmlspecialchars(isset($user['username']) ? $user['username'] : '') ?> (<?= htmlspecialchars($role ? $role : '') ?>)</span>
+      <?php
+      $username = isset($user['username']) ? $user['username'] : '';
+      $roleDisplay = $role ? $role : '';
+      ?>
+      <span class="badge rounded-pill badge-soft">Login sebagai: <?php echo htmlspecialchars($username); ?> (<?php echo htmlspecialchars($roleDisplay); ?>)</span>
     </div>
   <?php endif; ?>
 
@@ -77,15 +81,15 @@ $role = Auth::role();
 <div class="bottom-nav bg-white border-top">
   <div class="container app-shell py-2">
     <div class="d-flex justify-content-around">
-      <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/">Beranda</a>
+      <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/">Beranda</a>
       <?php if (!$user): ?>
-        <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/login">User</a>
-        <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/login">Login</a>
+        <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/login">User</a>
+        <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/login">Login</a>
       <?php else: ?>
         <?php if ($role === 'admin'): ?>
-          <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/admin">Dashboard</a>
+          <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin">Dashboard</a>
         <?php endif; ?>
-        <a class="btn btn-sm btn-outline-danger" href="<?= htmlspecialchars($baseUrl) ?>/logout">Logout</a>
+        <a class="btn btn-sm btn-outline-danger" href="<?php echo htmlspecialchars($baseUrl); ?>/logout">Logout</a>
       <?php endif; ?>
     </div>
   </div>

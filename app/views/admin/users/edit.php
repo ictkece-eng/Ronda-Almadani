@@ -6,46 +6,51 @@
  */
 
 $baseUrl = isset($baseUrl) ? $baseUrl : '';
-$item = isset($item) ? $item : [];
+$item = isset($item) ? $item : array();
 $csrf = isset($csrf) ? $csrf : '';
+
+$itemId = isset($item['id']) ? (int)$item['id'] : 0;
+$itemName = isset($item['name']) ? $item['name'] : '';
+$itemBlok = isset($item['blok']) ? $item['blok'] : '';
+$itemPhone = isset($item['phone']) ? $item['phone'] : '';
 ?>
 
 <?php include __DIR__ . '/../_nav.php'; ?>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h4 class="mb-0">Edit Warga</h4>
-  <a class="btn btn-outline-secondary" href="<?= htmlspecialchars($baseUrl) ?>/admin/users">
+  <a class="btn btn-outline-secondary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users">
     <i class="bi bi-arrow-left"></i> Kembali
   </a>
 </div>
 
 <div class="card">
   <div class="card-body">
-    <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/admin/users/edit" class="row g-3">
-      <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf) ?>">
-      <input type="hidden" name="id" value="<?= (int)($item['id'] ?? 0) ?>">
+    <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/edit" class="row g-3">
+      <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
+      <input type="hidden" name="id" value="<?php echo $itemId; ?>">
 
       <div class="col-md-6">
         <label for="name" class="form-label">Nama <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" id="name" name="name" required autocomplete="off"
-               value="<?= htmlspecialchars((string)($item['name'] ?? '')) ?>">
+        <input type="text" class="form-control" id="name" name="name" required
+               value="<?php echo htmlspecialchars($itemName); ?>">
       </div>
 
       <div class="col-md-3">
         <label for="blok" class="form-label">Blok <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" id="blok" name="blok" required autocomplete="off"
-               value="<?= htmlspecialchars((string)($item['blok'] ?? '')) ?>" placeholder="A1, B2, C3">
+        <input type="text" class="form-control" id="blok" name="blok" required
+               value="<?php echo htmlspecialchars($itemBlok); ?>" placeholder="A1, B2, C3">
       </div>
 
       <div class="col-md-3">
         <label for="phone" class="form-label">No HP <span class="text-danger">*</span></label>
-        <input type="tel" class="form-control" id="phone" name="phone" required autocomplete="off"
-               value="<?= htmlspecialchars((string)($item['phone'] ?? '')) ?>" placeholder="08xxxxxxxxxx">
+        <input type="tel" class="form-control" id="phone" name="phone" required
+               value="<?php echo htmlspecialchars($itemPhone); ?>" placeholder="08xxxxxxxxxx">
       </div>
 
       <div class="col-12">
         <button type="submit" class="btn btn-primary">
-          <i class="bi bi-check-lg"></i> Update
+          <i class="bi bi-check-lg"></i> Simpan
         </button>
       </div>
     </form>

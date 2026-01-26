@@ -1,7 +1,7 @@
 <?php
 
 $title = 'Admin - Koordinator Ronda';
-$items = isset($items) ? $items : [];
+$items = isset($items) ? $items : array();
 $csrf = isset($csrf) ? $csrf : '';
 
 ?>
@@ -14,8 +14,8 @@ $csrf = isset($csrf) ? $csrf : '';
     <div class="text-muted">Kelola koordinator ronda.</div>
   </div>
   <div class="d-flex gap-2">
-    <a class="btn btn-outline-secondary" href="<?= htmlspecialchars($baseUrl) ?>/admin">Dashboard</a>
-    <a class="btn btn-primary" href="<?= htmlspecialchars($baseUrl) ?>/admin/coordinators/create">Tambah</a>
+    <a class="btn btn-outline-secondary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin">Dashboard</a>
+    <a class="btn btn-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/coordinators/create">Tambah</a>
   </div>
 </div>
 
@@ -35,17 +35,22 @@ $csrf = isset($csrf) ? $csrf : '';
             </tr>
           </thead>
           <tbody>
-            <?php foreach ($items as $it): ?>
+            <?php foreach ($items as $it): 
+              $name = isset($it['name']) ? $it['name'] : '';
+              $area = isset($it['area']) ? $it['area'] : '';
+              $phone = isset($it['phone']) ? $it['phone'] : '';
+              $id = isset($it['id']) ? (int)$it['id'] : 0;
+            ?>
               <tr>
-                <td class="fw-semibold"><?= htmlspecialchars((string)$it['name']) ?></td>
-                <td><?= htmlspecialchars((string)$it['area']) ?></td>
-                <td><?= htmlspecialchars((string)$it['phone']) ?></td>
+                <td class="fw-semibold"><?php echo htmlspecialchars($name); ?></td>
+                <td><?php echo htmlspecialchars($area); ?></td>
+                <td><?php echo htmlspecialchars($phone); ?></td>
                 <td>
                   <div class="d-flex gap-2">
-                    <a class="btn btn-sm btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/admin/coordinators/edit?id=<?= (int)$it['id'] ?>">Edit</a>
-                    <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/admin/coordinators/delete" onsubmit="return confirm('Hapus koordinator ini?');">
-                      <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf) ?>">
-                      <input type="hidden" name="id" value="<?= (int)$it['id'] ?>">
+                    <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/coordinators/edit?id=<?php echo $id; ?>">Edit</a>
+                    <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/coordinators/delete" onsubmit="return confirm('Hapus koordinator ini?');">
+                      <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
+                      <input type="hidden" name="id" value="<?php echo $id; ?>">
                       <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
                     </form>
                   </div>

@@ -37,10 +37,10 @@ $title = 'Dashboard Admin';
       <div class="card-body">
         <h2 class="h6">Aksi cepat</h2>
         <div class="d-flex gap-2 flex-wrap">
-          <a class="btn btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/">Lihat Beranda</a>
-          <a class="btn btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/admin/schedules">Kelola Jadwal</a>
-          <a class="btn btn-outline-primary" href="<?= htmlspecialchars($baseUrl) ?>/admin/coordinators">Kelola Koordinator</a>
-          <a class="btn btn-outline-danger" href="<?= htmlspecialchars($baseUrl) ?>/logout">Logout</a>
+          <a class="btn btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/">Lihat Beranda</a>
+          <a class="btn btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/schedules">Kelola Jadwal</a>
+          <a class="btn btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/coordinators">Kelola Koordinator</a>
+          <a class="btn btn-outline-danger" href="<?php echo htmlspecialchars($baseUrl); ?>/logout">Logout</a>
         </div>
       </div>
     </div>

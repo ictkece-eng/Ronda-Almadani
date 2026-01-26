@@ -12,15 +12,15 @@ $csrf = isset($csrf) ? $csrf : '';
 
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h4 class="mb-0">Tambah Warga</h4>
-  <a class="btn btn-outline-secondary" href="<?= htmlspecialchars($baseUrl) ?>/admin/users">
+  <a class="btn btn-outline-secondary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users">
     <i class="bi bi-arrow-left"></i> Kembali
   </a>
 </div>
 
 <div class="card">
   <div class="card-body">
-    <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/admin/users/create" class="row g-3">
-      <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf) ?>">
+    <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/create" class="row g-3">
+      <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
 
       <div class="col-md-6">
         <label for="name" class="form-label">Nama <span class="text-danger">*</span></label>

@@ -32,8 +32,8 @@ final class AdminScheduleController extends Controller
             $month = date('Y-m');
         }
 
-        $items = [];
-        $users = [];
+        $items = array();
+        $users = array();
         if ($this->pdo) {
             try {
                 $items = (new ScheduleModel($this->pdo))->all($month);
@@ -41,16 +41,16 @@ final class AdminScheduleController extends Controller
             } catch (\Exception $e) {
                 error_log('Admin schedules index DB error: ' . $e->getMessage());
                 Flash::set('error', 'Database belum siap.');
-                $items = [];
+                $items = array();
             }
         }
 
-        $this->view('admin/schedules/index', [
+        $this->view('admin/schedules/index', array(
             'items' => $items,
             'users' => $users,
             'month' => $month,
             'csrf' => Csrf::token(),
-        ]);
+        ));
     }
 
     /**

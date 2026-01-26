@@ -5,7 +5,7 @@ namespace App\Core;
 final class Env
 {
     /** @var array<string,string> */
-    private static $vars = [];
+    private static $vars = array();
 
     public static function load($filePath)
     {

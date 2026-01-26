@@ -1,28 +1,27 @@
 <?php
 
 $title = 'Admin - Jadwal Ronda';
-$items = isset($items) ? $items : [];
-$users = isset($users) ? $users : [];
+$items = isset($items) ? $items : array();
+$users = isset($users) ? $users : array();
 $month = isset($month) ? $month : date('Y-m');
 $csrf = isset($csrf) ? $csrf : '';
 
 // Month navigation
 $prevMonth = date('Y-m', strtotime($month . '-01 -1 month'));
 $nextMonth = date('Y-m', strtotime($month . '-01 +1 month'));
-$monthName = strftime('%B %Y', strtotime($month . '-01'));
 
 // Indonesian month names
-$bulan = [
+$bulan = array(
     1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
     5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
     9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
-];
+);
 $monthNum = (int)date('n', strtotime($month . '-01'));
 $year = date('Y', strtotime($month . '-01'));
 $monthNameId = $bulan[$monthNum] . ' ' . $year;
 
 // Day names
-$hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+$hariNames = array('Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu');
 
 ?>
 
@@ -39,11 +38,11 @@ $hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 <div class="card card-soft mb-3">
   <div class="card-body">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <a class="btn btn-outline-secondary" href="<?= htmlspecialchars($baseUrl) ?>/admin/schedules?month=<?= $prevMonth ?>">
+      <a class="btn btn-outline-secondary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/schedules?month=<?php echo $prevMonth; ?>">
         &larr; Sebelumnya
       </a>
-      <h5 class="mb-0 text-primary"><?= htmlspecialchars($monthNameId) ?></h5>
-      <a class="btn btn-outline-secondary" href="<?= htmlspecialchars($baseUrl) ?>/admin/schedules?month=<?= $nextMonth ?>">
+      <h5 class="mb-0 text-primary"><?php echo htmlspecialchars($monthNameId); ?></h5>
+      <a class="btn btn-outline-secondary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/schedules?month=<?php echo $nextMonth; ?>">
         Berikutnya &rarr;
       </a>
     </div>
@@ -54,19 +53,19 @@ $hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 <div class="card card-soft mb-3">
   <div class="card-body">
     <div class="d-flex flex-wrap gap-2">
-      <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/admin/schedules/generate" class="d-inline">
-        <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf) ?>">
-        <input type="hidden" name="month" value="<?= htmlspecialchars($month) ?>">
-        <button type="submit" class="btn btn-primary" onclick="return confirm('Generate jadwal untuk <?= htmlspecialchars($monthNameId) ?>? Jadwal lama akan dihapus.');">
-          <i class="bi bi-magic"></i> Generate Jadwal <?= htmlspecialchars($monthNameId) ?>
+      <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/schedules/generate" class="d-inline">
+        <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
+        <input type="hidden" name="month" value="<?php echo htmlspecialchars($month); ?>">
+        <button type="submit" class="btn btn-primary" onclick="return confirm('Generate jadwal untuk <?php echo htmlspecialchars($monthNameId); ?>? Jadwal lama akan dihapus.');">
+          <i class="bi bi-magic"></i> Generate Jadwal <?php echo htmlspecialchars($monthNameId); ?>
         </button>
       </form>
       
       <?php if (count($items) > 0): ?>
-      <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/admin/schedules/clear" class="d-inline">
-        <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf) ?>">
-        <input type="hidden" name="month" value="<?= htmlspecialchars($month) ?>">
-        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Hapus semua jadwal bulan <?= htmlspecialchars($monthNameId) ?>?');">
+      <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/schedules/clear" class="d-inline">
+        <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
+        <input type="hidden" name="month" value="<?php echo htmlspecialchars($month); ?>">
+        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Hapus semua jadwal bulan <?php echo htmlspecialchars($monthNameId); ?>?');">
           <i class="bi bi-trash"></i> Hapus Semua
         </button>
       </form>
@@ -76,13 +75,16 @@ $hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     <?php if (count($users) === 0): ?>
       <div class="alert alert-warning mt-3 mb-0">
         <strong>Perhatian:</strong> Belum ada warga (user non-admin). 
-        <a href="<?= htmlspecialchars($baseUrl) ?>/admin/users/create">Tambah user</a> dulu sebelum generate jadwal.
+        <a href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/create">Tambah user</a> dulu sebelum generate jadwal.
       </div>
     <?php else: ?>
       <div class="text-muted small mt-2">
-        <?= count($users) ?> warga terdaftar: 
+        <?php echo count($users); ?> warga terdaftar: 
         <?php 
-        $names = array_map(function($u) { return $u['name'] ?: $u['username']; }, $users);
+        $names = array();
+        foreach ($users as $u) {
+            $names[] = $u['name'] ? $u['name'] : $u['username'];
+        }
         echo htmlspecialchars(implode(', ', $names));
         ?>
       </div>
@@ -101,11 +103,11 @@ $hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
       </div>
     <?php else: 
       // Group items by date
-      $grouped = [];
+      $grouped = array();
       foreach ($items as $it) {
         $date = $it['schedule_date'];
         if (!isset($grouped[$date])) {
-          $grouped[$date] = [];
+          $grouped[$date] = array();
         }
         $grouped[$date][] = $it;
       }
@@ -126,30 +128,36 @@ $hariNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
               $dayName = $hariNames[$dayNum];
               $isToday = ($date === date('Y-m-d'));
               $isPast = ($date < date('Y-m-d'));
+              $rowClass = $isToday ? 'table-primary' : ($isPast ? 'text-muted' : '');
             ?>
-              <tr class="<?= $isToday ? 'table-primary' : ($isPast ? 'text-muted' : '') ?>">
+              <tr class="<?php echo $rowClass; ?>">
                 <td>
-                  <span class="fw-semibold"><?= date('d', strtotime($date)) ?></span>
+                  <span class="fw-semibold"><?php echo date('d', strtotime($date)); ?></span>
                   <?php if ($isToday): ?>
                     <span class="badge bg-success ms-1">Hari Ini</span>
                   <?php endif; ?>
                 </td>
-                <td><?= htmlspecialchars($dayName) ?></td>
+                <td><?php echo htmlspecialchars($dayName); ?></td>
                 <td>
-                  <?php foreach ($dayItems as $it): ?>
+                  <?php foreach ($dayItems as $it): 
+                    $userName = isset($it['user_name']) && $it['user_name'] ? $it['user_name'] : $it['username'];
+                    $blok = isset($it['blok']) ? $it['blok'] : '-';
+                  ?>
                     <span class="badge bg-primary me-1 mb-1">
-                      <?= htmlspecialchars((string)($it['user_name'] ?: $it['username'])) ?>
-                      <small class="opacity-75">(<?= htmlspecialchars((string)($it['blok'] ?? '-')) ?>)</small>
+                      <?php echo htmlspecialchars($userName); ?>
+                      <small class="opacity-75">(<?php echo htmlspecialchars($blok); ?>)</small>
                     </span>
                   <?php endforeach; ?>
                 </td>
                 <td>
-                  <?php foreach ($dayItems as $it): ?>
-                  <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/admin/schedules/delete" class="d-inline" onsubmit="return confirm('Hapus jadwal <?= htmlspecialchars($it['user_name'] ?: $it['username']) ?>?');">
-                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf) ?>">
-                    <input type="hidden" name="id" value="<?= (int)$it['id'] ?>">
-                    <input type="hidden" name="month" value="<?= htmlspecialchars($month) ?>">
-                    <button class="btn btn-sm btn-outline-danger mb-1" type="submit" title="Hapus <?= htmlspecialchars($it['user_name'] ?: $it['username']) ?>"><i class="bi bi-trash"></i></button>
+                  <?php foreach ($dayItems as $it): 
+                    $userName = isset($it['user_name']) && $it['user_name'] ? $it['user_name'] : $it['username'];
+                  ?>
+                  <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/schedules/delete" class="d-inline" onsubmit="return confirm('Hapus jadwal <?php echo htmlspecialchars($userName); ?>?');">
+                    <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
+                    <input type="hidden" name="id" value="<?php echo (int)$it['id']; ?>">
+                    <input type="hidden" name="month" value="<?php echo htmlspecialchars($month); ?>">
+                    <button class="btn btn-sm btn-outline-danger mb-1" type="submit" title="Hapus <?php echo htmlspecialchars($userName); ?>"><i class="bi bi-trash"></i></button>
                   </form>
                   <?php endforeach; ?>
                 </td>
