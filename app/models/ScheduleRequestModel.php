@@ -31,7 +31,7 @@ final class ScheduleRequestModel
             LEFT JOIN users u ON r.user_id = u.id
             LEFT JOIN users rv ON r.reviewed_by = rv.id
         ';
-        $params = [];
+        $params = array();
         
         if ($status) {
             $sql .= ' WHERE r.status = :status';
@@ -69,7 +69,7 @@ final class ScheduleRequestModel
             WHERE r.user_id = :uid
             ORDER BY r.created_at DESC
         ');
-        $stmt->execute(['uid' => (int)$userId]);
+        $stmt->execute(array('uid' => (int)$userId));
         return $stmt->fetchAll();
     }
 
@@ -86,9 +86,9 @@ final class ScheduleRequestModel
             LEFT JOIN users u ON r.user_id = u.id
             WHERE r.id = :id LIMIT 1
         ');
-        $stmt->execute(['id' => (int)$id]);
+        $stmt->execute(array('id' => (int)$id));
         $row = $stmt->fetch();
-        return $row ?: null;
+        return $row ? $row : null;
     }
 
     /**
@@ -103,7 +103,7 @@ final class ScheduleRequestModel
             SELECT COUNT(*) FROM schedule_requests 
             WHERE user_id = :uid AND requested_date = :d AND status IN ('pending', 'approved')
         ");
-        $stmt->execute(['uid' => (int)$userId, 'd' => $date]);
+        $stmt->execute(array('uid' => (int)$userId, 'd' => $date));
         return (int)$stmt->fetchColumn() > 0;
     }
 
@@ -120,12 +120,12 @@ final class ScheduleRequestModel
             INSERT INTO schedule_requests (user_id, requested_date, reason, status)
             VALUES (:uid, :d, :reason, :status)
         ');
-        return $stmt->execute([
+        return $stmt->execute(array(
             'uid' => (int)$userId,
             'd' => $date,
             'reason' => $reason,
             'status' => 'pending'
-        ]);
+        ));
     }
 
     /**
@@ -148,11 +148,11 @@ final class ScheduleRequestModel
             SET status = 'approved', reviewed_by = :rv, reviewed_at = NOW(), review_note = :note
             WHERE id = :id
         ");
-        $result = $stmt->execute([
+        $result = $stmt->execute(array(
             'id' => (int)$id,
             'rv' => (int)$reviewerId,
             'note' => $note
-        ]);
+        ));
 
         if ($result) {
             // Create actual schedule
@@ -177,11 +177,11 @@ final class ScheduleRequestModel
             SET status = 'rejected', reviewed_by = :rv, reviewed_at = NOW(), review_note = :note
             WHERE id = :id
         ");
-        return $stmt->execute([
+        return $stmt->execute(array(
             'id' => (int)$id,
             'rv' => (int)$reviewerId,
             'note' => $note
-        ]);
+        ));
     }
 
     /**
@@ -196,6 +196,6 @@ final class ScheduleRequestModel
             DELETE FROM schedule_requests 
             WHERE id = :id AND user_id = :uid AND status = 'pending'
         ");
-        return $stmt->execute(['id' => (int)$id, 'uid' => (int)$userId]);
+        return $stmt->execute(array('id' => (int)$id, 'uid' => (int)$userId));
     }
 }
