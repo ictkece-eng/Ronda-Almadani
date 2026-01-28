@@ -34,22 +34,20 @@ $startNum = ($currentPage - 1) * $perPage;
 <!-- Search Box -->
 <div class="card card-soft mb-3">
   <div class="card-body py-2">
-    <form method="get" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/users" class="row align-items-center g-2">
-      <div class="col">
-        <div class="input-group">
-          <span class="input-group-text bg-white border-end-0">
-            <i class="bi bi-search"></i>
-          </span>
-          <input type="text" class="form-control border-start-0" name="search" value="<?php echo htmlspecialchars($search); ?>" placeholder="Cari nama, blok, atau no HP..." autocomplete="off">
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-search"></i> Cari
-          </button>
-          <?php if ($search !== ''): ?>
-            <a href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users" class="btn btn-outline-secondary">
-              <i class="bi bi-x-lg"></i> Reset
-            </a>
-          <?php endif; ?>
-        </div>
+    <form method="get" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/users" class="d-flex align-items-center gap-2">
+      <div class="input-group flex-grow-1">
+        <span class="input-group-text bg-white border-end-0">
+          <i class="bi bi-search"></i>
+        </span>
+        <input type="text" class="form-control border-start-0" name="search" value="<?php echo htmlspecialchars($search); ?>" placeholder="Cari nama, blok, atau no HP...">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-search"></i><span class="d-none d-sm-inline"> Cari</span>
+        </button>
+        <?php if ($search !== ''): ?>
+          <a href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users" class="btn btn-outline-secondary">
+            <i class="bi bi-x-lg"></i><span class="d-none d-sm-inline"> Reset</span>
+          </a>
+        <?php endif; ?>
       </div>
     </form>
   </div>
