@@ -23,19 +23,31 @@ final class AdminUserController extends Controller
     {
         Auth::requireRole('admin');
 
-        $items = array();
+        $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+        $search = isset($_GET['search']) ? trim((string)$_GET['search']) : '';
+        $perPage = 10;
+        
+        $pagination = array(
+            'data' => array(),
+            'total' => 0,
+            'page' => $page,
+            'perPage' => $perPage,
+            'totalPages' => 0,
+        );
+        
         if ($this->pdo) {
             try {
-                $items = (new UserModel($this->pdo))->all();
+                $pagination = (new UserModel($this->pdo))->paginate($page, $perPage, $search !== '' ? $search : null);
             } catch (\Exception $e) {
                 error_log('Admin users index DB error: ' . $e->getMessage());
                 Flash::set('error', 'Gagal memuat data user.');
-                $items = array();
             }
         }
 
         $this->view('admin/users/index', array(
-            'items' => $items,
+            'items' => $pagination['data'],
+            'pagination' => $pagination,
+            'search' => $search,
             'csrf' => Csrf::token(),
         ));
     }

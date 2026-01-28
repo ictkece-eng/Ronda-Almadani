@@ -42,6 +42,54 @@ final class UserModel
     }
 
     /**
+     * Get paginated users (for admin)
+     * @param int $page
+     * @param int $perPage
+     * @param string|null $search
+     * @return array
+     */
+    public function paginate($page = 1, $perPage = 10, $search = null)
+    {
+        $offset = ($page - 1) * $perPage;
+        
+        $whereClause = "WHERE role != 'admin'";
+        $params = array();
+        
+        if ($search !== null && $search !== '') {
+            $whereClause .= " AND (name LIKE :search OR blok LIKE :search2 OR phone LIKE :search3 OR username LIKE :search4)";
+            $params['search'] = '%' . $search . '%';
+            $params['search2'] = '%' . $search . '%';
+            $params['search3'] = '%' . $search . '%';
+            $params['search4'] = '%' . $search . '%';
+        }
+        
+        // Get total count
+        $countSql = "SELECT COUNT(*) FROM users " . $whereClause;
+        $countStmt = $this->pdo->prepare($countSql);
+        $countStmt->execute($params);
+        $total = (int)$countStmt->fetchColumn();
+        
+        // Get paginated data
+        $sql = "SELECT id, username, name, blok, phone, role, created_at FROM users " . $whereClause . " ORDER BY blok ASC, name ASC LIMIT :limit OFFSET :offset";
+        $stmt = $this->pdo->prepare($sql);
+        foreach ($params as $key => $val) {
+            $stmt->bindValue(':' . $key, $val, \PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $perPage, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll();
+        
+        return array(
+            'data' => $rows ? $rows : array(),
+            'total' => $total,
+            'page' => $page,
+            'perPage' => $perPage,
+            'totalPages' => (int)ceil($total / $perPage),
+        );
+    }
+
+    /**
      * Get non-admin users (for schedule assignment dropdown)
      * @return array
      */

@@ -2,172 +2,211 @@
 /**
  * @var string $baseUrl
  * @var array $items
+ * @var array $pagination
+ * @var string $search
  * @var string $csrf
  */
 
 $baseUrl = isset($baseUrl) ? $baseUrl : '';
 $items = isset($items) ? $items : array();
+$pagination = isset($pagination) ? $pagination : array('total' => 0, 'page' => 1, 'perPage' => 10, 'totalPages' => 0);
+$search = isset($search) ? $search : '';
 $csrf = isset($csrf) ? $csrf : '';
+
+$currentPage = isset($pagination['page']) ? (int)$pagination['page'] : 1;
+$totalPages = isset($pagination['totalPages']) ? (int)$pagination['totalPages'] : 0;
+$total = isset($pagination['total']) ? (int)$pagination['total'] : 0;
+$perPage = isset($pagination['perPage']) ? (int)$pagination['perPage'] : 10;
+
+// Calculate row number start
+$startNum = ($currentPage - 1) * $perPage;
 ?>
 
 <?php include __DIR__ . '/../_nav.php'; ?>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h4 class="mb-0">Data Warga</h4>
+  <h4 class="mb-0"><i class="bi bi-people me-2"></i>Data Warga</h4>
   <a class="btn btn-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/create">
     <i class="bi bi-plus-lg"></i> Tambah Warga
   </a>
 </div>
 
 <!-- Search Box -->
-<div class="card mb-3">
+<div class="card card-soft mb-3">
   <div class="card-body py-2">
-    <div class="row align-items-center">
+    <form method="get" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/users" class="row align-items-center g-2">
       <div class="col">
         <div class="input-group">
           <span class="input-group-text bg-white border-end-0">
             <i class="bi bi-search"></i>
           </span>
-          <input type="text" class="form-control border-start-0" id="searchInput" placeholder="Cari nama warga..." autocomplete="off">
-          <button type="button" class="btn btn-outline-secondary" id="clearSearch" style="display: none;">
-            <i class="bi bi-x-lg"></i>
+          <input type="text" class="form-control border-start-0" name="search" value="<?php echo htmlspecialchars($search); ?>" placeholder="Cari nama, blok, atau no HP..." autocomplete="off">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search"></i> Cari
           </button>
+          <?php if ($search !== ''): ?>
+            <a href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users" class="btn btn-outline-secondary">
+              <i class="bi bi-x-lg"></i> Reset
+            </a>
+          <?php endif; ?>
         </div>
       </div>
-    </div>
+    </form>
   </div>
 </div>
 
-<?php if (empty($items)): ?>
-  <div class="alert alert-info">Belum ada warga.</div>
-<?php else: ?>
-  <div class="table-responsive">
-    <table class="table table-striped table-hover align-middle">
-      <thead class="table-dark">
-        <tr>
-          <th>#</th>
-          <th>Nama</th>
-          <th>Username</th>
-          <th>Blok</th>
-          <th>No HP</th>
-          <th>Role</th>
-          <th class="text-end">Aksi</th>
-        </tr>
-      </thead>
-      <tbody>
-        <?php 
-        $num = 0;
-        foreach ($items as $it): 
-          $role = isset($it['role']) ? $it['role'] : '';
-          if ($role === 'admin') continue; // Skip admin
-          $num++;
-          $name = isset($it['name']) && $it['name'] ? $it['name'] : '-';
-          $username = isset($it['username']) && $it['username'] ? $it['username'] : '-';
-          $blok = isset($it['blok']) && $it['blok'] ? $it['blok'] : '-';
-          $phone = isset($it['phone']) && $it['phone'] ? $it['phone'] : '-';
-        ?>
-        <tr>
-          <td><?php echo $num; ?></td>
-          <td><?php echo htmlspecialchars($name); ?></td>
-          <td><code class="text-primary"><?php echo htmlspecialchars($username); ?></code></td>
-          <td><span class="badge bg-secondary"><?php echo htmlspecialchars($blok); ?></span></td>
-          <td><?php echo htmlspecialchars($phone); ?></td>
-          <td>
-            <?php if ($role === 'coordinator'): ?>
-              <span class="badge bg-success"><i class="bi bi-person-badge"></i> Koordinator</span>
-            <?php else: ?>
-              <span class="badge bg-primary"><i class="bi bi-person"></i> Warga</span>
-            <?php endif; ?>
-          </td>
-          <td class="text-end">
-            <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/edit?id=<?php echo (int)$it['id']; ?>">
-              <i class="bi bi-pencil"></i>
-            </a>
-            <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/delete" class="d-inline" onsubmit="return confirm('Hapus warga ini?');">
-              <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
-              <input type="hidden" name="id" value="<?php echo (int)$it['id']; ?>">
-              <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-            </form>
-          </td>
-        </tr>
-        <?php endforeach; ?>
-      </tbody>
-    </table>
+<?php if ($search !== ''): ?>
+  <div class="alert alert-info py-2 mb-3">
+    <i class="bi bi-info-circle me-1"></i>
+    Menampilkan hasil pencarian untuk: <strong>"<?php echo htmlspecialchars($search); ?>"</strong>
+    (<?php echo $total; ?> hasil)
   </div>
-  <!-- No results message (hidden by default) -->
-  <div id="noResults" class="alert alert-warning" style="display: none;">
-    <i class="bi bi-exclamation-circle"></i> Tidak ada warga yang cocok dengan pencarian.
-  </div>
-  <?php 
-  $count = 0;
-  foreach ($items as $it) {
-    $role = isset($it['role']) ? $it['role'] : '';
-    if ($role !== 'admin') $count++;
-  }
-  ?>
-  <div class="text-muted small">Total: <span id="visibleCount"><?php echo $count; ?></span> warga</div>
 <?php endif; ?>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  var searchInput = document.getElementById('searchInput');
-  var clearBtn = document.getElementById('clearSearch');
-  var table = document.querySelector('table');
-  var noResults = document.getElementById('noResults');
-  var visibleCountEl = document.getElementById('visibleCount');
+<?php if (empty($items)): ?>
+  <div class="alert alert-warning">
+    <?php if ($search !== ''): ?>
+      <i class="bi bi-exclamation-circle me-1"></i>
+      Tidak ada warga yang cocok dengan pencarian "<?php echo htmlspecialchars($search); ?>".
+    <?php else: ?>
+      <i class="bi bi-info-circle me-1"></i>
+      Belum ada data warga.
+    <?php endif; ?>
+  </div>
+<?php else: ?>
+  <div class="card card-soft">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+            <tr>
+              <th style="width: 50px">#</th>
+              <th>Nama</th>
+              <th>Username</th>
+              <th>Blok</th>
+              <th>No HP</th>
+              <th>Role</th>
+              <th class="text-end" style="width: 120px">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php 
+            $num = $startNum;
+            foreach ($items as $it): 
+              $num++;
+              $role = isset($it['role']) ? $it['role'] : '';
+              $name = isset($it['name']) && $it['name'] ? $it['name'] : '-';
+              $username = isset($it['username']) && $it['username'] ? $it['username'] : '-';
+              $blok = isset($it['blok']) && $it['blok'] ? $it['blok'] : '-';
+              $phone = isset($it['phone']) && $it['phone'] ? $it['phone'] : '-';
+            ?>
+            <tr>
+              <td class="text-muted"><?php echo $num; ?></td>
+              <td class="fw-semibold"><?php echo htmlspecialchars($name); ?></td>
+              <td><code class="text-primary"><?php echo htmlspecialchars($username); ?></code></td>
+              <td><span class="badge bg-secondary"><?php echo htmlspecialchars($blok); ?></span></td>
+              <td><?php echo htmlspecialchars($phone); ?></td>
+              <td>
+                <?php if ($role === 'coordinator'): ?>
+                  <span class="badge bg-success"><i class="bi bi-person-badge"></i> Koordinator</span>
+                <?php else: ?>
+                  <span class="badge bg-primary"><i class="bi bi-person"></i> Warga</span>
+                <?php endif; ?>
+              </td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/edit?id=<?php echo (int)$it['id']; ?>" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/delete" class="d-inline" onsubmit="return confirm('Hapus warga ini?');">
+                  <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
+                  <input type="hidden" name="id" value="<?php echo (int)$it['id']; ?>">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
   
-  if (!searchInput || !table) return;
-  
-  var rows = table.querySelectorAll('tbody tr');
-  
-  function doSearch() {
-    var query = searchInput.value.toLowerCase().trim();
-    var visibleCount = 0;
+  <!-- Pagination Info & Navigation -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+    <div class="text-muted small">
+      Menampilkan <?php echo $startNum + 1; ?> - <?php echo min($startNum + count($items), $total); ?> dari <?php echo $total; ?> warga
+    </div>
     
-    // Show/hide clear button
-    if (clearBtn) {
-      clearBtn.style.display = query ? 'block' : 'none';
-    }
-    
-    rows.forEach(function(row) {
-      var nameCell = row.querySelector('td:nth-child(2)');
-      var blokCell = row.querySelector('td:nth-child(3)');
-      var phoneCell = row.querySelector('td:nth-child(4)');
-      
-      if (nameCell && blokCell && phoneCell) {
-        var name = nameCell.textContent.toLowerCase();
-        var blok = blokCell.textContent.toLowerCase();
-        var phone = phoneCell.textContent.toLowerCase();
-        
-        if (name.indexOf(query) !== -1 || blok.indexOf(query) !== -1 || phone.indexOf(query) !== -1) {
-          row.style.display = '';
-          visibleCount++;
-        } else {
-          row.style.display = 'none';
-        }
-      }
-    });
-    
-    // Show no results message
-    if (noResults) {
-      noResults.style.display = (visibleCount === 0 && query !== '') ? 'block' : 'none';
-    }
-    
-    // Update visible count
-    if (visibleCountEl) {
-      visibleCountEl.textContent = visibleCount;
-    }
-  }
-  
-  searchInput.addEventListener('input', doSearch);
-  searchInput.addEventListener('keyup', doSearch);
-  
-  if (clearBtn) {
-    clearBtn.addEventListener('click', function() {
-      searchInput.value = '';
-      doSearch();
-      searchInput.focus();
-    });
-  }
-});
-</script>
+    <?php if ($totalPages > 1): ?>
+      <nav aria-label="Page navigation">
+        <ul class="pagination pagination-sm mb-0">
+          <!-- Previous -->
+          <?php if ($currentPage > 1): ?>
+            <li class="page-item">
+              <a class="page-link" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users?page=<?php echo $currentPage - 1; ?><?php echo $search !== '' ? '&search=' . urlencode($search) : ''; ?>">
+                <i class="bi bi-chevron-left"></i>
+              </a>
+            </li>
+          <?php else: ?>
+            <li class="page-item disabled">
+              <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+            </li>
+          <?php endif; ?>
+          
+          <!-- Page Numbers -->
+          <?php
+          // Show max 5 page numbers
+          $startPage = max(1, $currentPage - 2);
+          $endPage = min($totalPages, $currentPage + 2);
+          
+          // Adjust if near start or end
+          if ($currentPage <= 3) {
+            $endPage = min($totalPages, 5);
+          }
+          if ($currentPage >= $totalPages - 2) {
+            $startPage = max(1, $totalPages - 4);
+          }
+          
+          // First page
+          if ($startPage > 1): ?>
+            <li class="page-item">
+              <a class="page-link" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users?page=1<?php echo $search !== '' ? '&search=' . urlencode($search) : ''; ?>">1</a>
+            </li>
+            <?php if ($startPage > 2): ?>
+              <li class="page-item disabled"><span class="page-link">...</span></li>
+            <?php endif; ?>
+          <?php endif; ?>
+          
+          <?php for ($i = $startPage; $i <= $endPage; $i++): ?>
+            <li class="page-item <?php echo $i === $currentPage ? 'active' : ''; ?>">
+              <a class="page-link" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users?page=<?php echo $i; ?><?php echo $search !== '' ? '&search=' . urlencode($search) : ''; ?>"><?php echo $i; ?></a>
+            </li>
+          <?php endfor; ?>
+          
+          <!-- Last page -->
+          <?php if ($endPage < $totalPages): ?>
+            <?php if ($endPage < $totalPages - 1): ?>
+              <li class="page-item disabled"><span class="page-link">...</span></li>
+            <?php endif; ?>
+            <li class="page-item">
+              <a class="page-link" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users?page=<?php echo $totalPages; ?><?php echo $search !== '' ? '&search=' . urlencode($search) : ''; ?>"><?php echo $totalPages; ?></a>
+            </li>
+          <?php endif; ?>
+          
+          <!-- Next -->
+          <?php if ($currentPage < $totalPages): ?>
+            <li class="page-item">
+              <a class="page-link" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users?page=<?php echo $currentPage + 1; ?><?php echo $search !== '' ? '&search=' . urlencode($search) : ''; ?>">
+                <i class="bi bi-chevron-right"></i>
+              </a>
+            </li>
+          <?php else: ?>
+            <li class="page-item disabled">
+              <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+            </li>
+          <?php endif; ?>
+        </ul>
+      </nav>
+    <?php endif; ?>
+  </div>
+<?php endif; ?>
