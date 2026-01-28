@@ -47,6 +47,7 @@ $csrf = isset($csrf) ? $csrf : '';
         <tr>
           <th>#</th>
           <th>Nama</th>
+          <th>Username</th>
           <th>Blok</th>
           <th>No HP</th>
           <th>Role</th>
@@ -61,12 +62,14 @@ $csrf = isset($csrf) ? $csrf : '';
           if ($role === 'admin') continue; // Skip admin
           $num++;
           $name = isset($it['name']) && $it['name'] ? $it['name'] : '-';
+          $username = isset($it['username']) && $it['username'] ? $it['username'] : '-';
           $blok = isset($it['blok']) && $it['blok'] ? $it['blok'] : '-';
           $phone = isset($it['phone']) && $it['phone'] ? $it['phone'] : '-';
         ?>
         <tr>
           <td><?php echo $num; ?></td>
           <td><?php echo htmlspecialchars($name); ?></td>
+          <td><code class="text-primary"><?php echo htmlspecialchars($username); ?></code></td>
           <td><span class="badge bg-secondary"><?php echo htmlspecialchars($blok); ?></span></td>
           <td><?php echo htmlspecialchars($phone); ?></td>
           <td>
