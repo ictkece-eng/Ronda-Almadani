@@ -108,6 +108,21 @@ final class UserModel
         ));
     }
 
+    /**
+     * Update with role - name, blok, phone, and role
+     */
+    public function updateWithRole($id, $name, $blok, $phone, $role)
+    {
+        $stmt = $this->pdo->prepare('UPDATE users SET name = :n, blok = :b, phone = :p, role = :r WHERE id = :id');
+        $stmt->execute(array(
+            'id' => (int)$id,
+            'n' => (string)$name,
+            'b' => $blok ? (string)$blok : null,
+            'p' => $phone ? (string)$phone : null,
+            'r' => (string)$role,
+        ));
+    }
+
     public function delete($id)
     {
         $stmt = $this->pdo->prepare('DELETE FROM users WHERE id = :id');
