@@ -15,7 +15,7 @@ $csrf = isset($csrf) ? $csrf : '';
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h4 class="mb-0">Data Warga</h4>
   <a class="btn btn-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/create">
-    <i class="bi bi-plus-lg"></i> Tambah Warga / Koordinator
+    <i class="bi bi-plus-lg"></i> Tambah Warga
   </a>
 </div>
 
@@ -30,6 +30,7 @@ $csrf = isset($csrf) ? $csrf : '';
           <th>Nama</th>
           <th>Blok</th>
           <th>No HP</th>
+          <th>Role</th>
           <th class="text-end">Aksi</th>
         </tr>
       </thead>
@@ -49,6 +50,13 @@ $csrf = isset($csrf) ? $csrf : '';
           <td><?php echo htmlspecialchars($name); ?></td>
           <td><span class="badge bg-secondary"><?php echo htmlspecialchars($blok); ?></span></td>
           <td><?php echo htmlspecialchars($phone); ?></td>
+          <td>
+            <?php if ($role === 'coordinator'): ?>
+              <span class="badge bg-success"><i class="bi bi-person-badge"></i> Koordinator</span>
+            <?php else: ?>
+              <span class="badge bg-primary"><i class="bi bi-person"></i> Warga</span>
+            <?php endif; ?>
+          </td>
           <td class="text-end">
             <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/edit?id=<?php echo (int)$it['id']; ?>">
               <i class="bi bi-pencil"></i>
