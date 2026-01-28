@@ -47,7 +47,7 @@ if ($todaySchedule && is_array($todaySchedule)) {
 
 // Check if today is user's turn
 $isMyTurnToday = false;
-if (!$isAdmin && count($todaySchedules) > 0) {
+if ($user && !$isAdmin && count($todaySchedules) > 0) {
     foreach ($todaySchedules as $ts) {
         if (is_array($ts) && isset($ts['user_id']) && (int)$ts['user_id'] === $userId) {
             $isMyTurnToday = true;
@@ -55,6 +55,9 @@ if (!$isAdmin && count($todaySchedules) > 0) {
         }
     }
 }
+
+// Check if user is logged in
+$isLoggedIn = ($user !== null);
 
 ?>
 
@@ -64,16 +67,21 @@ if (!$isAdmin && count($todaySchedules) > 0) {
       <div class="card-body">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div>
-            <h1 class="h4 mb-1">Halo, <?php echo htmlspecialchars($userName); ?>! 👋</h1>
-            <div class="text-muted">
-              <?php if ($isAdmin): ?>
-                <span class="badge">Admin</span>
-              <?php elseif ($isCoordinator): ?>
-                <span class="badge">Koordinator</span>
-              <?php else: ?>
-                Selamat datang di aplikasi jadwal ronda
-              <?php endif; ?>
-            </div>
+            <?php if ($isLoggedIn): ?>
+              <h1 class="h4 mb-1">Halo, <?php echo htmlspecialchars($userName); ?>! 👋</h1>
+              <div class="text-muted">
+                <?php if ($isAdmin): ?>
+                  <span class="badge">Admin</span>
+                <?php elseif ($isCoordinator): ?>
+                  <span class="badge">Koordinator</span>
+                <?php else: ?>
+                  Selamat datang di aplikasi jadwal ronda
+                <?php endif; ?>
+              </div>
+            <?php else: ?>
+              <h1 class="h4 mb-1">Jadwal Ronda 📅</h1>
+              <div class="text-muted">Lihat jadwal ronda warga perumahan</div>
+            <?php endif; ?>
           </div>
           <div class="text-end">
             <div class="h5 mb-0"><?php echo date('d'); ?></div>
@@ -154,8 +162,8 @@ if (!$isAdmin && count($todaySchedules) > 0) {
       <div class="card-body">
         <h2 class="h5 mb-3">
           <i class="bi bi-calendar-week me-2 text-primary"></i>
-          <?php if ($isAdmin): ?>
-            Semua Jadwal - <?php echo htmlspecialchars($monthNameId); ?>
+          <?php if (!$isLoggedIn || $isAdmin): ?>
+            Jadwal Ronda - <?php echo htmlspecialchars($monthNameId); ?>
           <?php else: ?>
             Jadwal Ronda Saya - <?php echo htmlspecialchars($monthNameId); ?>
           <?php endif; ?>
@@ -167,12 +175,15 @@ if (!$isAdmin && count($todaySchedules) > 0) {
             <?php if ($isAdmin): ?>
               <div>Belum ada jadwal bulan ini.</div>
               <a href="<?php echo htmlspecialchars($baseUrl); ?>/admin/schedules?month=<?php echo $month; ?>" class="btn btn-primary btn-sm mt-2">Generate Jadwal</a>
+            <?php elseif (!$isLoggedIn): ?>
+              <div>Belum ada jadwal ronda bulan ini.</div>
+              <div class="small text-muted mt-2">Jadwal akan muncul setelah di-generate oleh admin.</div>
             <?php else: ?>
               <div>Tidak ada jadwal ronda untuk Anda bulan ini. 🎉</div>
             <?php endif; ?>
           </div>
         <?php else: 
-          // Group schedules by date for admin view
+          // Group schedules by date for admin/guest view
           $groupedSchedules = array();
           foreach ($schedules as $s) {
             $date = $s['schedule_date'];
@@ -181,6 +192,9 @@ if (!$isAdmin && count($todaySchedules) > 0) {
             }
             $groupedSchedules[$date][] = $s;
           }
+          
+          // Show all schedules with names for guest and admin
+          $showAllNames = (!$isLoggedIn || $isAdmin);
         ?>
           <div class="table-responsive">
             <table class="table table-sm align-middle">
@@ -188,7 +202,7 @@ if (!$isAdmin && count($todaySchedules) > 0) {
                 <tr>
                   <th>Tanggal</th>
                   <th>Hari</th>
-                  <?php if ($isAdmin): ?><th>Warga Bertugas</th><?php endif; ?>
+                  <?php if ($showAllNames): ?><th>Warga Bertugas</th><?php endif; ?>
                 </tr>
               </thead>
               <tbody>
@@ -211,7 +225,7 @@ if (!$isAdmin && count($todaySchedules) > 0) {
                       <?php endif; ?>
                     </td>
                     <td><?php echo $hariNames[$dayNum]; ?></td>
-                    <?php if ($isAdmin): ?>
+                    <?php if ($showAllNames): ?>
                       <td>
                         <?php foreach ($daySchedules as $s): 
                           $sName = isset($s['user_name']) && $s['user_name'] ? $s['user_name'] : (isset($s['username']) ? $s['username'] : '-');

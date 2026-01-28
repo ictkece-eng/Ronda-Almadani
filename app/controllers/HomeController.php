@@ -25,16 +25,13 @@ final class HomeController extends Controller
 
     public function index()
     {
-        // Wajib login untuk lihat jadwal
-        if (!Auth::check()) {
-            $this->redirect('/login');
-        }
-
+        // Jadwal bisa dilihat tanpa login (public)
         $schedules = array();
         $coordinators = array();
         $todaySchedule = null;
         $dbError = null;
         $user = Auth::user();
+        $isLoggedIn = Auth::check();
         $isAdmin = Auth::role() === 'admin';
         $month = isset($_GET['month']) ? $_GET['month'] : date('Y-m');
 
@@ -47,10 +44,13 @@ final class HomeController extends Controller
             try {
                 $scheduleModel = new ScheduleModel($this->pdo);
                 
-                // Admin bisa lihat semua, user hanya jadwalnya sendiri
-                if ($isAdmin) {
+                // Tampilkan semua jadwal untuk semua pengunjung
+                // Admin dan guest lihat semua, user biasa lihat jadwalnya sendiri
+                if (!$isLoggedIn || $isAdmin) {
+                    // Guest atau Admin: lihat semua jadwal
                     $schedules = $scheduleModel->all($month);
                 } else {
+                    // User biasa: lihat jadwal sendiri saja
                     $userId = isset($user['id']) ? (int)$user['id'] : 0;
                     $schedules = $scheduleModel->findByUserId($userId, $month);
                 }
