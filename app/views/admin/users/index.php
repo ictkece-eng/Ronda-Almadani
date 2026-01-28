@@ -15,7 +15,7 @@ $csrf = isset($csrf) ? $csrf : '';
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h4 class="mb-0">Data Warga</h4>
   <a class="btn btn-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users/create">
-    <i class="bi bi-plus-lg"></i> Tambah Warga
+    <i class="bi bi-plus-lg"></i> Tambah Warga / Koordinator
   </a>
 </div>
 
