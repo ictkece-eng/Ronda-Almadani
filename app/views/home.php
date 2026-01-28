@@ -67,30 +67,17 @@ if (!$isAdmin && count($todaySchedules) > 0) {
             <h1 class="h4 mb-1">Halo, <?php echo htmlspecialchars($userName); ?>! 👋</h1>
             <div class="text-muted">
               <?php if ($isAdmin): ?>
-                <span class="badge">Admin</span> - Lihat semua jadwal
+                <span class="badge">Admin</span>
+              <?php elseif ($isCoordinator): ?>
+                <span class="badge">Koordinator</span>
               <?php else: ?>
-                Jadwal ronda Anda bulan ini
+                Selamat datang di aplikasi jadwal ronda
               <?php endif; ?>
             </div>
           </div>
           <div class="text-end">
-            <?php if ($isCoordinator): ?>
-              <a href="<?php echo htmlspecialchars($baseUrl); ?>/coordinator/requests" class="btn btn-sm btn-light mb-2" title="Kelola request jadwal warga">
-                <i class="bi bi-clipboard-check"></i> Approve Request
-              </a>
-            <?php endif; ?>
-            <?php if (!$isAdmin): ?>
-              <?php
-              // Next month name
-              $nextMonthNum = (int)date('n', strtotime('first day of next month'));
-              $nextMonthYear = date('Y', strtotime('first day of next month'));
-              $nextMonthName = $bulan[$nextMonthNum] . ' ' . $nextMonthYear;
-              ?>
-              <a href="<?php echo htmlspecialchars($baseUrl); ?>/requests" class="btn btn-sm btn-light mb-2" title="Request untuk <?php echo htmlspecialchars($nextMonthName); ?>">
-                <i class="bi bi-calendar-plus"></i> Request Jadwal <?php echo htmlspecialchars($bulan[$nextMonthNum]); ?>
-              </a>
-            <?php endif; ?>
-            <div class="small text-muted">Tanggal: <?php echo date('d M Y'); ?></div>
+            <div class="h5 mb-0"><?php echo date('d'); ?></div>
+            <div class="small text-muted"><?php echo $bulan[(int)date('n')]; ?> <?php echo date('Y'); ?></div>
             <div class="small text-muted"><?php echo $hariNames[(int)date('w')]; ?></div>
           </div>
         </div>

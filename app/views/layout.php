@@ -258,72 +258,129 @@ $role = Auth::role();
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       border-radius: 4px;
     }
+    
+    /* App Header */
+    .app-header {
+      background: var(--primary-gradient);
+      color: white;
+      padding: 16px 0;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+    }
+    .app-header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+    
+    /* Improved Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1030;
+      background: white !important;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+      padding: 8px 0 12px 0;
+    }
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #6c757d;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+    .bottom-nav-item i {
+      font-size: 22px;
+      margin-bottom: 2px;
+    }
+    .bottom-nav-item:hover, .bottom-nav-item.active {
+      color: #667eea;
+      background: rgba(102, 126, 234, 0.1);
+    }
+    .bottom-nav-item.logout {
+      color: #dc3545;
+    }
+    .bottom-nav-item.logout:hover {
+      color: #dc3545;
+      background: rgba(220, 53, 69, 0.1);
+    }
+    
+    /* Add padding bottom to main content for fixed bottom nav */
+    main {
+      padding-bottom: 80px !important;
+    }
   </style>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<!-- Simple App Header -->
+<header class="app-header">
   <div class="container app-shell">
-    <a class="navbar-brand fw-semibold" href="<?php echo htmlspecialchars($baseUrl); ?>/"><?php echo htmlspecialchars($appName); ?></a>
-
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNav" aria-controls="topNav" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <div class="collapse navbar-collapse" id="topNav">
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item"><a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/">Beranda</a></li>
-        <?php if (!$user): ?>
-          <li class="nav-item"><a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/login">Login User</a></li>
-          <li class="nav-item"><a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/login">Login</a></li>
-        <?php else: ?>
-          <?php if ($role === 'admin'): ?>
-            <li class="nav-item"><a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/admin">Dashboard</a></li>
-          <?php endif; ?>
-          <li class="nav-item"><a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/logout">Logout</a></li>
-        <?php endif; ?>
-      </ul>
-    </div>
+    <h1><i class="bi bi-shield-check me-2"></i><?php echo htmlspecialchars($appName); ?></h1>
   </div>
-</nav>
+</header>
 
 <main class="container app-shell py-4">
   <?php if ($flashSuccess): ?>
-    <div class="alert alert-success"><?php echo htmlspecialchars($flashSuccess); ?></div>
+    <div class="alert alert-success"><i class="bi bi-check-circle me-2"></i><?php echo htmlspecialchars($flashSuccess); ?></div>
   <?php endif; ?>
   <?php if ($flashError): ?>
-    <div class="alert alert-danger"><?php echo htmlspecialchars($flashError); ?></div>
-  <?php endif; ?>
-
-  <?php if ($user): ?>
-    <div class="mb-3">
-      <?php
-      $username = isset($user['username']) ? $user['username'] : '';
-      $roleDisplay = $role ? $role : '';
-      ?>
-      <span class="badge rounded-pill badge-soft">Login sebagai: <?php echo htmlspecialchars($username); ?> (<?php echo htmlspecialchars($roleDisplay); ?>)</span>
-    </div>
+    <div class="alert alert-danger"><i class="bi bi-exclamation-circle me-2"></i><?php echo htmlspecialchars($flashError); ?></div>
   <?php endif; ?>
 
   <?php require $contentView; ?>
 </main>
 
-<div class="bottom-nav bg-white border-top">
-  <div class="container app-shell py-2">
-    <div class="d-flex justify-content-around">
-      <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/">Beranda</a>
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <div class="container app-shell">
+    <div class="d-flex justify-content-around align-items-center">
+      <a class="bottom-nav-item" href="<?php echo htmlspecialchars($baseUrl); ?>/">
+        <i class="bi bi-house-door-fill"></i>
+        <span>Beranda</span>
+      </a>
       <?php if (!$user): ?>
-        <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/login">User</a>
-        <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/login">Login</a>
+        <a class="bottom-nav-item" href="<?php echo htmlspecialchars($baseUrl); ?>/login">
+          <i class="bi bi-box-arrow-in-right"></i>
+          <span>Masuk</span>
+        </a>
       <?php else: ?>
-        <?php if ($role === 'admin'): ?>
-          <a class="btn btn-sm btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin">Dashboard</a>
+        <?php if ($role === 'coordinator'): ?>
+          <a class="bottom-nav-item" href="<?php echo htmlspecialchars($baseUrl); ?>/coordinator/requests">
+            <i class="bi bi-clipboard-check"></i>
+            <span>Approve</span>
+          </a>
         <?php endif; ?>
-        <a class="btn btn-sm btn-outline-danger" href="<?php echo htmlspecialchars($baseUrl); ?>/logout">Logout</a>
+        <?php if ($role === 'admin'): ?>
+          <a class="bottom-nav-item" href="<?php echo htmlspecialchars($baseUrl); ?>/admin">
+            <i class="bi bi-speedometer2"></i>
+            <span>Admin</span>
+          </a>
+        <?php endif; ?>
+        <?php if ($role === 'user' || $role === 'coordinator'): ?>
+          <a class="bottom-nav-item" href="<?php echo htmlspecialchars($baseUrl); ?>/requests">
+            <i class="bi bi-calendar-plus"></i>
+            <span>Request</span>
+          </a>
+        <?php endif; ?>
+        <a class="bottom-nav-item" href="<?php echo htmlspecialchars($baseUrl); ?>/logout">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Keluar</span>
+        </a>
       <?php endif; ?>
     </div>
   </div>
-</div>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 </body>
