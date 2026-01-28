@@ -35,9 +35,9 @@ unset($_SESSION['flash_error'], $_SESSION['flash_success']);
 ?>
 
 <!-- Simple nav for user -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+<nav class="navbar navbar-expand-lg navbar-dark mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);">
   <div class="container">
-    <a class="navbar-brand" href="<?php echo htmlspecialchars($baseUrl); ?>/">
+    <a class="navbar-brand fw-bold" href="<?php echo htmlspecialchars($baseUrl); ?>/">
       <i class="bi bi-shield-check"></i> Ronda Almadani
     </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navUser">
@@ -80,24 +80,31 @@ unset($_SESSION['flash_error'], $_SESSION['flash_success']);
 <div class="container">
   <?php if ($flashSuccess): ?>
     <div class="alert alert-success alert-dismissible fade show" role="alert">
-      <?php echo htmlspecialchars($flashSuccess); ?>
+      <i class="bi bi-check-circle me-2"></i><?php echo htmlspecialchars($flashSuccess); ?>
       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   <?php endif; ?>
   
   <?php if ($flashError): ?>
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
-      <?php echo htmlspecialchars($flashError); ?>
+      <i class="bi bi-exclamation-circle me-2"></i><?php echo htmlspecialchars($flashError); ?>
       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   <?php endif; ?>
 
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <div>
-      <h1 class="h4 mb-1">Request Jadwal Ronda</h1>
-      <div class="text-muted">Ajukan tanggal ronda yang Anda inginkan</div>
+  <div class="card card-soft mb-4" style="border-left: 4px solid #667eea;">
+    <div class="card-body">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+          <h1 class="h4 mb-1"><i class="bi bi-calendar-plus me-2 text-primary"></i>Request Jadwal Ronda</h1>
+          <div class="text-muted">Ajukan tanggal ronda yang Anda inginkan</div>
+        </div>
+        <a href="<?php echo htmlspecialchars($baseUrl); ?>/requests/create" class="btn btn-primary">
+          <i class="bi bi-plus-lg me-1"></i> Ajukan Request
+        </a>
+      </div>
     </div>
-    <a href="<?php echo htmlspecialchars($baseUrl); ?>/requests/create" class="btn btn-primary">
+  </div>
       <i class="bi bi-plus-lg"></i> Ajukan Request
     </a>
   </div>
@@ -105,10 +112,12 @@ unset($_SESSION['flash_error'], $_SESSION['flash_success']);
   <?php if (count($requests) === 0): ?>
     <div class="card card-soft">
       <div class="card-body text-center py-5">
-        <div class="mb-3"><i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i></div>
-        <div class="text-muted">Belum ada request jadwal.</div>
-        <a href="<?php echo htmlspecialchars($baseUrl); ?>/requests/create" class="btn btn-primary mt-3">
-          <i class="bi bi-plus-lg"></i> Ajukan Request Pertama
+        <div class="icon-circle primary mx-auto mb-3">
+          <i class="bi bi-inbox"></i>
+        </div>
+        <div class="text-muted mb-3">Belum ada request jadwal.</div>
+        <a href="<?php echo htmlspecialchars($baseUrl); ?>/requests/create" class="btn btn-primary">
+          <i class="bi bi-plus-lg me-1"></i> Ajukan Request Pertama
         </a>
       </div>
     </div>
@@ -117,7 +126,7 @@ unset($_SESSION['flash_error'], $_SESSION['flash_success']);
       <div class="card-body p-0">
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
-            <thead class="table-dark">
+            <thead style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
               <tr>
                 <th>Tanggal Request</th>
                 <th>Alasan</th>

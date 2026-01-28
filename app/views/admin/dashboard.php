@@ -33,9 +33,9 @@ function timeAgo($datetime) {
 
 <div class="row g-3">
   <div class="col-12">
-    <div class="card card-soft">
+    <div class="card card-soft card-welcome">
       <div class="card-body">
-        <h1 class="h4 mb-1">Dashboard Admin</h1>
+        <h1 class="h4 mb-1"><i class="bi bi-speedometer2 me-2"></i>Dashboard Admin</h1>
         <div class="text-muted">Selamat datang di panel administrasi Ronda Almadani</div>
       </div>
     </div>
@@ -47,33 +47,45 @@ function timeAgo($datetime) {
 
   <!-- Stats Cards -->
   <div class="col-6 col-md-3">
-    <div class="card card-soft h-100 border-start border-primary border-4">
-      <div class="card-body text-center">
-        <div class="h2 mb-0 text-primary"><?php echo $userCount; ?></div>
+    <div class="card card-soft h-100">
+      <div class="card-body text-center py-4">
+        <div class="icon-circle primary mx-auto mb-2" style="width: 50px; height: 50px; font-size: 20px;">
+          <i class="bi bi-people"></i>
+        </div>
+        <div class="h2 mb-0" style="color: #667eea;"><?php echo $userCount; ?></div>
         <div class="small text-muted">Total Warga</div>
       </div>
     </div>
   </div>
   <div class="col-6 col-md-3">
-    <div class="card card-soft h-100 border-start border-success border-4">
-      <div class="card-body text-center">
-        <div class="h2 mb-0 text-success"><?php echo $coordinatorCount; ?></div>
+    <div class="card card-soft h-100">
+      <div class="card-body text-center py-4">
+        <div class="icon-circle success mx-auto mb-2" style="width: 50px; height: 50px; font-size: 20px;">
+          <i class="bi bi-person-badge"></i>
+        </div>
+        <div class="h2 mb-0" style="color: #11998e;"><?php echo $coordinatorCount; ?></div>
         <div class="small text-muted">Koordinator</div>
       </div>
     </div>
   </div>
   <div class="col-6 col-md-3">
-    <div class="card card-soft h-100 border-start border-warning border-4">
-      <div class="card-body text-center">
-        <div class="h2 mb-0 text-warning"><?php echo $stats['pending']; ?></div>
+    <div class="card card-soft h-100">
+      <div class="card-body text-center py-4">
+        <div class="icon-circle warning mx-auto mb-2" style="width: 50px; height: 50px; font-size: 20px;">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div class="h2 mb-0" style="color: #f5576c;"><?php echo $stats['pending']; ?></div>
         <div class="small text-muted">Request Pending</div>
       </div>
     </div>
   </div>
   <div class="col-6 col-md-3">
-    <div class="card card-soft h-100 border-start border-info border-4">
-      <div class="card-body text-center">
-        <div class="h2 mb-0 text-info"><?php echo $stats['total']; ?></div>
+    <div class="card card-soft h-100">
+      <div class="card-body text-center py-4">
+        <div class="mx-auto mb-2 rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 20px; background: var(--info-gradient); color: white;">
+          <i class="bi bi-clipboard-data"></i>
+        </div>
+        <div class="h2 mb-0" style="color: #4facfe;"><?php echo $stats['total']; ?></div>
         <div class="small text-muted">Total Request</div>
       </div>
     </div>
@@ -81,29 +93,29 @@ function timeAgo($datetime) {
 
   <!-- Quick Actions -->
   <div class="col-12 col-lg-4">
-    <div class="card card-soft h-100">
-      <div class="card-header bg-transparent">
-        <h2 class="h6 mb-0"><i class="bi bi-lightning-charge"></i> Aksi Cepat</h2>
+    <div class="card card-soft h-100" style="border-left: 4px solid #667eea;">
+      <div class="card-header bg-transparent border-0">
+        <h2 class="h6 mb-0"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Aksi Cepat</h2>
       </div>
-      <div class="card-body">
+      <div class="card-body pt-0">
         <div class="d-grid gap-2">
           <a class="btn btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/">
-            <i class="bi bi-house"></i> Lihat Beranda
+            <i class="bi bi-house me-2"></i>Lihat Beranda
           </a>
           <a class="btn btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/schedules">
-            <i class="bi bi-calendar3"></i> Kelola Jadwal
+            <i class="bi bi-calendar3 me-2"></i>Kelola Jadwal
           </a>
           <a class="btn btn-outline-primary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/users">
-            <i class="bi bi-people"></i> Kelola Users
+            <i class="bi bi-people me-2"></i>Kelola Users
           </a>
-          <a class="btn btn-outline-warning" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/requests">
-            <i class="bi bi-clipboard-check"></i> Request Jadwal
+          <a class="btn btn-warning text-white" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/requests">
+            <i class="bi bi-clipboard-check me-2"></i>Request Jadwal
             <?php if ($stats['pending'] > 0): ?>
-              <span class="badge bg-danger"><?php echo $stats['pending']; ?></span>
+              <span class="badge bg-light text-danger"><?php echo $stats['pending']; ?></span>
             <?php endif; ?>
           </a>
           <a class="btn btn-outline-danger" href="<?php echo htmlspecialchars($baseUrl); ?>/logout">
-            <i class="bi bi-box-arrow-right"></i> Logout
+            <i class="bi bi-box-arrow-right me-2"></i>Logout
           </a>
         </div>
       </div>
@@ -112,9 +124,9 @@ function timeAgo($datetime) {
 
   <!-- Activity Log -->
   <div class="col-12 col-lg-8">
-    <div class="card card-soft h-100">
-      <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
-        <h2 class="h6 mb-0"><i class="bi bi-clock-history"></i> Log Aktivitas Request</h2>
+    <div class="card card-soft h-100" style="border-left: 4px solid #11998e;">
+      <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0"><i class="bi bi-clock-history text-success me-2"></i>Log Aktivitas Request</h2>
         <a href="<?php echo htmlspecialchars($baseUrl); ?>/admin/requests" class="btn btn-sm btn-outline-secondary">
           Lihat Semua
         </a>

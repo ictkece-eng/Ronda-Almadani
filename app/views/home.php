@@ -60,14 +60,14 @@ if (!$isAdmin && count($todaySchedules) > 0) {
 
 <div class="row g-3">
   <div class="col-12">
-    <div class="card card-soft">
+    <div class="card card-soft card-welcome">
       <div class="card-body">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div>
             <h1 class="h4 mb-1">Halo, <?php echo htmlspecialchars($userName); ?>! 👋</h1>
             <div class="text-muted">
               <?php if ($isAdmin): ?>
-                <span class="badge bg-danger">Admin</span> - Lihat semua jadwal
+                <span class="badge">Admin</span> - Lihat semua jadwal
               <?php else: ?>
                 Jadwal ronda Anda bulan ini
               <?php endif; ?>
@@ -75,7 +75,7 @@ if (!$isAdmin && count($todaySchedules) > 0) {
           </div>
           <div class="text-end">
             <?php if ($isCoordinator): ?>
-              <a href="<?php echo htmlspecialchars($baseUrl); ?>/coordinator/requests" class="btn btn-sm btn-warning mb-2" title="Kelola request jadwal warga">
+              <a href="<?php echo htmlspecialchars($baseUrl); ?>/coordinator/requests" class="btn btn-sm btn-light mb-2" title="Kelola request jadwal warga">
                 <i class="bi bi-clipboard-check"></i> Approve Request
               </a>
             <?php endif; ?>
@@ -86,7 +86,7 @@ if (!$isAdmin && count($todaySchedules) > 0) {
               $nextMonthYear = date('Y', strtotime('first day of next month'));
               $nextMonthName = $bulan[$nextMonthNum] . ' ' . $nextMonthYear;
               ?>
-              <a href="<?php echo htmlspecialchars($baseUrl); ?>/requests" class="btn btn-sm btn-outline-primary mb-2" title="Request untuk <?php echo htmlspecialchars($nextMonthName); ?>">
+              <a href="<?php echo htmlspecialchars($baseUrl); ?>/requests" class="btn btn-sm btn-light mb-2" title="Request untuk <?php echo htmlspecialchars($nextMonthName); ?>">
                 <i class="bi bi-calendar-plus"></i> Request Jadwal <?php echo htmlspecialchars($bulan[$nextMonthNum]); ?>
               </a>
             <?php endif; ?>
@@ -107,24 +107,24 @@ if (!$isAdmin && count($todaySchedules) > 0) {
 
   <!-- Today's Schedule Alert -->
   <div class="col-12">
-    <div class="card <?php echo $isMyTurnToday ? 'border-danger bg-danger bg-opacity-10' : 'card-soft'; ?>">
+    <div class="card card-soft <?php echo $isMyTurnToday ? 'card-today-alert' : 'card-today'; ?>">
       <div class="card-body">
         <div class="d-flex align-items-start justify-content-between gap-3">
           <div>
-            <h2 class="h5 mb-1">Jadwal Hari Ini</h2>
+            <h2 class="h5 mb-1"><i class="bi bi-calendar-check me-2"></i>Jadwal Hari Ini</h2>
             <div class="text-muted"><?php echo date('d'); ?> <?php echo $bulan[(int)date('n')]; ?> <?php echo date('Y'); ?> (<?php echo $hariNames[(int)date('w')]; ?>)</div>
           </div>
           <?php if ($isMyTurnToday): ?>
-            <span class="badge bg-danger">Giliran Anda!</span>
+            <span class="badge bg-light text-dark">🚨 Giliran Anda!</span>
           <?php endif; ?>
         </div>
 
         <?php if (count($todaySchedules) === 0): ?>
-          <div class="mt-3 text-muted">
-            Belum ada jadwal untuk hari ini.
+          <div class="mt-3 text-white-50">
+            <i class="bi bi-moon-stars me-1"></i> Belum ada jadwal untuk hari ini.
           </div>
         <?php else: ?>
-          <div class="mt-3 p-3 bg-white border rounded-3 <?php echo $isMyTurnToday ? 'border-danger' : ''; ?>">
+          <div class="mt-3 p-3 bg-white bg-opacity-25 rounded-3">
             <div class="fw-semibold">
               <?php if ($isMyTurnToday): ?>
                 🚨 ANDA bertugas ronda malam ini!
@@ -136,7 +136,7 @@ if (!$isAdmin && count($todaySchedules) > 0) {
                   $tsName = isset($ts['user_name']) && $ts['user_name'] ? $ts['user_name'] : (isset($ts['username']) ? $ts['username'] : '-');
                   $tsBlok = isset($ts['blok']) ? $ts['blok'] : '-';
                 ?>
-                  <span class="badge bg-primary me-1">
+                  <span class="badge bg-white text-dark me-1">
                     <?php echo htmlspecialchars($tsName); ?>
                     <small class="opacity-75">(<?php echo htmlspecialchars($tsBlok); ?>)</small>
                   </span>
@@ -151,21 +151,22 @@ if (!$isAdmin && count($todaySchedules) > 0) {
 
   <!-- Month Navigation -->
   <div class="col-12">
-    <div class="card card-soft">
+    <div class="card card-soft card-nav">
       <div class="card-body py-2">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <a class="btn btn-sm btn-outline-secondary" href="?month=<?php echo $prevMonth; ?>">&larr; Sebelumnya</a>
-          <strong class="text-primary"><?php echo htmlspecialchars($monthNameId); ?></strong>
-          <a class="btn btn-sm btn-outline-secondary" href="?month=<?php echo $nextMonth; ?>">Berikutnya &rarr;</a>
+          <a class="btn btn-sm btn-outline-secondary" href="?month=<?php echo $prevMonth; ?>"><i class="bi bi-chevron-left"></i> Sebelumnya</a>
+          <strong class="text-primary"><i class="bi bi-calendar3 me-1"></i><?php echo htmlspecialchars($monthNameId); ?></strong>
+          <a class="btn btn-sm btn-outline-secondary" href="?month=<?php echo $nextMonth; ?>">Berikutnya <i class="bi bi-chevron-right"></i></a>
         </div>
       </div>
     </div>
   </div>
 
   <div class="col-12 col-lg-7">
-    <div class="card card-soft h-100">
+    <div class="card card-soft card-schedule h-100">
       <div class="card-body">
         <h2 class="h5 mb-3">
+          <i class="bi bi-calendar-week me-2 text-primary"></i>
           <?php if ($isAdmin): ?>
             Semua Jadwal - <?php echo htmlspecialchars($monthNameId); ?>
           <?php else: ?>
@@ -253,9 +254,9 @@ if (!$isAdmin && count($todaySchedules) > 0) {
   </div>
 
   <div class="col-12 col-lg-5">
-    <div class="card card-soft h-100">
+    <div class="card card-soft card-coordinator h-100">
       <div class="card-body">
-        <h2 class="h5 mb-3">Koordinator Ronda</h2>
+        <h2 class="h5 mb-3"><i class="bi bi-people me-2 text-success"></i>Koordinator Ronda</h2>
 
         <?php if (count($coordinators) === 0): ?>
           <div class="text-muted">Belum ada data koordinator.</div>
@@ -266,12 +267,12 @@ if (!$isAdmin && count($todaySchedules) > 0) {
               $cBlok = isset($c['blok']) ? $c['blok'] : '';
               $cPhone = isset($c['phone']) ? $c['phone'] : '';
             ?>
-              <div class="p-2 bg-white border rounded">
+              <div class="coordinator-item">
                 <div class="fw-semibold"><?php echo htmlspecialchars($cName); ?></div>
-                <div class="small text-muted">Blok <?php echo htmlspecialchars($cBlok); ?></div>
+                <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>Blok <?php echo htmlspecialchars($cBlok); ?></div>
                 <?php if ($cPhone): ?>
-                  <a href="tel:<?php echo htmlspecialchars($cPhone); ?>" class="small">
-                    📞 <?php echo htmlspecialchars($cPhone); ?>
+                  <a href="tel:<?php echo htmlspecialchars($cPhone); ?>" class="small text-decoration-none">
+                    <i class="bi bi-telephone me-1"></i><?php echo htmlspecialchars($cPhone); ?>
                   </a>
                 <?php endif; ?>
               </div>
