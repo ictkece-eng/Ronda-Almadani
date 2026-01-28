@@ -74,8 +74,14 @@ if (!$isAdmin && count($todaySchedules) > 0) {
           </div>
           <div class="text-end">
             <?php if (!$isAdmin): ?>
-              <a href="<?php echo htmlspecialchars($baseUrl); ?>/requests" class="btn btn-sm btn-outline-primary mb-2">
-                <i class="bi bi-calendar-plus"></i> Request Jadwal
+              <?php
+              // Next month name
+              $nextMonthNum = (int)date('n', strtotime('first day of next month'));
+              $nextMonthYear = date('Y', strtotime('first day of next month'));
+              $nextMonthName = $bulan[$nextMonthNum] . ' ' . $nextMonthYear;
+              ?>
+              <a href="<?php echo htmlspecialchars($baseUrl); ?>/requests" class="btn btn-sm btn-outline-primary mb-2" title="Request untuk <?php echo htmlspecialchars($nextMonthName); ?>">
+                <i class="bi bi-calendar-plus"></i> Request Jadwal <?php echo htmlspecialchars($bulan[$nextMonthNum]); ?>
               </a>
             <?php endif; ?>
             <div class="small text-muted">Tanggal: <?php echo date('d M Y'); ?></div>
