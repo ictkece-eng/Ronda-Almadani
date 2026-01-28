@@ -19,6 +19,25 @@ $csrf = isset($csrf) ? $csrf : '';
   </a>
 </div>
 
+<!-- Search Box -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <div class="row align-items-center">
+      <div class="col">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0">
+            <i class="bi bi-search"></i>
+          </span>
+          <input type="text" class="form-control border-start-0" id="searchInput" placeholder="Cari nama warga..." autocomplete="off">
+          <button type="button" class="btn btn-outline-secondary" id="clearSearch" style="display: none;">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <?php if (empty($items)): ?>
   <div class="alert alert-info">Belum ada warga.</div>
 <?php else: ?>
@@ -72,6 +91,10 @@ $csrf = isset($csrf) ? $csrf : '';
       </tbody>
     </table>
   </div>
+  <!-- No results message (hidden by default) -->
+  <div id="noResults" class="alert alert-warning" style="display: none;">
+    <i class="bi bi-exclamation-circle"></i> Tidak ada warga yang cocok dengan pencarian.
+  </div>
   <?php 
   $count = 0;
   foreach ($items as $it) {
@@ -79,5 +102,69 @@ $csrf = isset($csrf) ? $csrf : '';
     if ($role !== 'admin') $count++;
   }
   ?>
-  <div class="text-muted small">Total: <?php echo $count; ?> warga</div>
+  <div class="text-muted small">Total: <span id="visibleCount"><?php echo $count; ?></span> warga</div>
 <?php endif; ?>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var searchInput = document.getElementById('searchInput');
+  var clearBtn = document.getElementById('clearSearch');
+  var table = document.querySelector('table');
+  var noResults = document.getElementById('noResults');
+  var visibleCountEl = document.getElementById('visibleCount');
+  
+  if (!searchInput || !table) return;
+  
+  var rows = table.querySelectorAll('tbody tr');
+  
+  function doSearch() {
+    var query = searchInput.value.toLowerCase().trim();
+    var visibleCount = 0;
+    
+    // Show/hide clear button
+    if (clearBtn) {
+      clearBtn.style.display = query ? 'block' : 'none';
+    }
+    
+    rows.forEach(function(row) {
+      var nameCell = row.querySelector('td:nth-child(2)');
+      var blokCell = row.querySelector('td:nth-child(3)');
+      var phoneCell = row.querySelector('td:nth-child(4)');
+      
+      if (nameCell && blokCell && phoneCell) {
+        var name = nameCell.textContent.toLowerCase();
+        var blok = blokCell.textContent.toLowerCase();
+        var phone = phoneCell.textContent.toLowerCase();
+        
+        if (name.indexOf(query) !== -1 || blok.indexOf(query) !== -1 || phone.indexOf(query) !== -1) {
+          row.style.display = '';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      }
+    });
+    
+    // Show no results message
+    if (noResults) {
+      noResults.style.display = (visibleCount === 0 && query !== '') ? 'block' : 'none';
+    }
+    
+    // Update visible count
+    if (visibleCountEl) {
+      visibleCountEl.textContent = visibleCount;
+    }
+  }
+  
+  searchInput.addEventListener('input', doSearch);
+  searchInput.addEventListener('keyup', doSearch);
+  
+  if (clearBtn) {
+    clearBtn.addEventListener('click', function() {
+      searchInput.value = '';
+      doSearch();
+      searchInput.focus();
+    });
+  }
+});
+</script>
