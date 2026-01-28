@@ -198,4 +198,60 @@ final class ScheduleRequestModel
         ");
         return $stmt->execute(array('id' => (int)$id, 'uid' => (int)$userId));
     }
+
+    /**
+     * Get activity log (approved/rejected requests)
+     * @param int $limit
+     * @return array
+     */
+    public function getActivityLog($limit = 20)
+    {
+        $stmt = $this->pdo->prepare("
+            SELECT r.id, r.requested_date, r.status, r.review_note, r.reviewed_at,
+                   u.name AS user_name, u.username, u.blok,
+                   rv.name AS reviewer_name, rv.role AS reviewer_role
+            FROM schedule_requests r
+            LEFT JOIN users u ON r.user_id = u.id
+            LEFT JOIN users rv ON r.reviewed_by = rv.id
+            WHERE r.status IN ('approved', 'rejected')
+              AND r.reviewed_at IS NOT NULL
+            ORDER BY r.reviewed_at DESC
+            LIMIT :limit
+        ");
+        $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Get stats for dashboard
+     * @return array
+     */
+    public function getStats()
+    {
+        $stats = array(
+            'pending' => 0,
+            'approved' => 0,
+            'rejected' => 0,
+            'total' => 0
+        );
+        
+        $stmt = $this->pdo->query("
+            SELECT status, COUNT(*) as cnt 
+            FROM schedule_requests 
+            GROUP BY status
+        ");
+        $rows = $stmt->fetchAll();
+        
+        foreach ($rows as $row) {
+            $s = $row['status'];
+            $c = (int)$row['cnt'];
+            if (isset($stats[$s])) {
+                $stats[$s] = $c;
+            }
+            $stats['total'] += $c;
+        }
+        
+        return $stats;
+    }
 }
