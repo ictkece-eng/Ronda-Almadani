@@ -3,6 +3,7 @@
 $title = 'Admin - Koordinator Ronda';
 $items = isset($items) ? $items : array();
 $csrf = isset($csrf) ? $csrf : '';
+$error = isset($error) ? $error : null;
 
 ?>
 
@@ -17,6 +18,12 @@ $csrf = isset($csrf) ? $csrf : '';
     <a class="btn btn-outline-secondary" href="<?php echo htmlspecialchars($baseUrl); ?>/admin">Dashboard</a>
   </div>
 </div>
+
+<?php if ($error): ?>
+  <div class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle"></i> <?php echo htmlspecialchars($error); ?>
+  </div>
+<?php endif; ?>
 
 <div class="alert alert-info">
   <i class="bi bi-info-circle"></i> 

@@ -24,18 +24,24 @@ final class AdminCoordinatorController extends Controller
         Auth::requireRole('admin');
 
         $items = array();
+        $error = null;
         if ($this->pdo) {
             try {
-                $items = (new UserModel($this->pdo))->allCoordinators();
+                $userModel = new UserModel($this->pdo);
+                $items = $userModel->allCoordinators();
             } catch (\Exception $e) {
                 error_log('Admin coordinators index DB error: ' . $e->getMessage());
-                Flash::set('error', 'Database belum siap.');
+                $error = 'Database error: ' . $e->getMessage();
+                Flash::set('error', 'Database belum siap: ' . $e->getMessage());
                 $items = array();
             }
+        } else {
+            $error = 'Database belum dikonfigurasi.';
         }
 
         $this->view('admin/coordinators/index', array(
             'items' => $items,
+            'error' => $error,
             'csrf' => Csrf::token(),
         ));
     }
