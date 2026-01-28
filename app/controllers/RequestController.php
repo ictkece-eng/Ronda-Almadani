@@ -102,15 +102,18 @@ final class RequestController extends Controller
         $date = isset($_POST['requested_date']) ? trim($_POST['requested_date']) : '';
         $reason = isset($_POST['reason']) ? trim($_POST['reason']) : '';
 
-        // Validate date
+        // Validate date format
         if (!$date || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
             $this->flashError('Tanggal tidak valid.');
             $this->redirect('/requests/create');
         }
 
-        // Date must be in the future
-        if ($date <= date('Y-m-d')) {
-            $this->flashError('Tanggal harus di masa depan.');
+        // Date must be in next month only
+        $nextMonthStart = date('Y-m-01', strtotime('first day of next month'));
+        $nextMonthEnd = date('Y-m-t', strtotime('last day of next month'));
+        
+        if ($date < $nextMonthStart || $date > $nextMonthEnd) {
+            $this->flashError('Tanggal harus di bulan depan.');
             $this->redirect('/requests/create');
         }
 
