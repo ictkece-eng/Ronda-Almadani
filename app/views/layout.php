@@ -319,6 +319,211 @@ $role = Auth::role();
     main {
       padding-bottom: 80px !important;
     }
+    
+    /* ===== RESPONSIVE DESIGN ===== */
+    
+    /* Extra Small devices (phones, less than 576px) */
+    @media (max-width: 575.98px) {
+      .app-header h1 {
+        font-size: 1rem;
+      }
+      .app-header {
+        padding: 12px 0;
+      }
+      
+      .card-soft {
+        border-radius: 12px;
+      }
+      
+      .card-body {
+        padding: 1rem;
+      }
+      
+      h1.h4, .h4 {
+        font-size: 1.1rem;
+      }
+      h2.h5, .h5 {
+        font-size: 1rem;
+      }
+      
+      .btn {
+        padding: 8px 12px;
+        font-size: 0.875rem;
+      }
+      .btn-sm {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+      }
+      
+      .table {
+        font-size: 0.85rem;
+      }
+      .table th, .table td {
+        padding: 0.5rem;
+      }
+      
+      .badge {
+        font-size: 0.7rem;
+        padding: 4px 6px;
+      }
+      
+      .bottom-nav-item {
+        font-size: 10px;
+        padding: 4px 8px;
+      }
+      .bottom-nav-item i {
+        font-size: 18px;
+      }
+      
+      .icon-circle {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+      }
+      
+      /* Hide less important columns on mobile */
+      .hide-mobile {
+        display: none !important;
+      }
+    }
+    
+    /* Small devices (landscape phones, 576px and up) */
+    @media (min-width: 576px) and (max-width: 767.98px) {
+      .app-header h1 {
+        font-size: 1.15rem;
+      }
+      
+      .bottom-nav-item {
+        font-size: 11px;
+        padding: 4px 10px;
+      }
+      .bottom-nav-item i {
+        font-size: 20px;
+      }
+    }
+    
+    /* Medium devices (tablets, 768px and up) */
+    @media (min-width: 768px) and (max-width: 991.98px) {
+      .app-shell {
+        max-width: 720px;
+      }
+      
+      .bottom-nav-item {
+        padding: 6px 16px;
+      }
+    }
+    
+    /* Large devices (desktops, 992px and up) */
+    @media (min-width: 992px) {
+      .app-shell {
+        max-width: 960px;
+      }
+      
+      .card-soft:hover {
+        transform: translateY(-4px);
+      }
+      
+      /* Show table with full columns on desktop */
+      .table th, .table td {
+        padding: 0.75rem;
+      }
+    }
+    
+    /* Extra large devices (large desktops, 1200px and up) */
+    @media (min-width: 1200px) {
+      .app-shell {
+        max-width: 1140px;
+      }
+    }
+    
+    /* Touch-friendly styles for mobile */
+    @media (hover: none) and (pointer: coarse) {
+      .btn {
+        min-height: 44px;
+        min-width: 44px;
+      }
+      .btn-sm {
+        min-height: 36px;
+        min-width: 36px;
+      }
+      
+      .bottom-nav-item {
+        min-height: 48px;
+      }
+      
+      .form-control, .form-select {
+        min-height: 48px;
+        font-size: 16px; /* Prevents iOS zoom on focus */
+      }
+      
+      /* Larger touch targets */
+      .table td a, .table td button {
+        min-width: 40px;
+        min-height: 40px;
+      }
+    }
+    
+    /* Print styles */
+    @media print {
+      .app-header,
+      .bottom-nav,
+      .btn,
+      form {
+        display: none !important;
+      }
+      
+      main {
+        padding-bottom: 0 !important;
+      }
+      
+      .card-soft {
+        box-shadow: none;
+        border: 1px solid #ddd;
+      }
+    }
+    
+    /* Dark mode support (if user prefers) */
+    @media (prefers-color-scheme: dark) {
+      /* Keep light mode for now - uncomment below for dark mode
+      body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        color: #e4e4e4;
+      }
+      .card-soft {
+        background: #1f2937;
+        color: #e4e4e4;
+      }
+      */
+    }
+    
+    /* Reduce motion for accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      .card-soft,
+      .btn,
+      .bottom-nav-item {
+        transition: none;
+      }
+      .card-soft:hover {
+        transform: none;
+      }
+    }
+    
+    /* Landscape orientation on mobile */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .app-header {
+        padding: 8px 0;
+      }
+      .app-header h1 {
+        font-size: 1rem;
+      }
+      .bottom-nav {
+        padding: 4px 0 8px 0;
+      }
+      main {
+        padding-top: 0.5rem !important;
+        padding-bottom: 60px !important;
+      }
+    }
   </style>
 </head>
 <body>

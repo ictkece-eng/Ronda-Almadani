@@ -80,13 +80,13 @@ $startNum = ($currentPage - 1) * $perPage;
         <table class="table table-hover align-middle mb-0">
           <thead style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
             <tr>
-              <th style="width: 50px">#</th>
+              <th style="width: 50px" class="hide-mobile">#</th>
               <th>Nama</th>
-              <th>Username</th>
+              <th class="hide-mobile">Username</th>
               <th>Blok</th>
-              <th>No HP</th>
+              <th class="hide-mobile">No HP</th>
               <th>Role</th>
-              <th class="text-end" style="width: 120px">Aksi</th>
+              <th class="text-end" style="width: 100px">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -101,16 +101,16 @@ $startNum = ($currentPage - 1) * $perPage;
               $phone = isset($it['phone']) && $it['phone'] ? $it['phone'] : '-';
             ?>
             <tr>
-              <td class="text-muted"><?php echo $num; ?></td>
+              <td class="text-muted hide-mobile"><?php echo $num; ?></td>
               <td class="fw-semibold"><?php echo htmlspecialchars($name); ?></td>
-              <td><code class="text-primary"><?php echo htmlspecialchars($username); ?></code></td>
+              <td class="hide-mobile"><code class="text-primary"><?php echo htmlspecialchars($username); ?></code></td>
               <td><span class="badge bg-secondary"><?php echo htmlspecialchars($blok); ?></span></td>
-              <td><?php echo htmlspecialchars($phone); ?></td>
+              <td class="hide-mobile"><?php echo htmlspecialchars($phone); ?></td>
               <td>
                 <?php if ($role === 'coordinator'): ?>
-                  <span class="badge bg-success"><i class="bi bi-person-badge"></i> Koordinator</span>
+                  <span class="badge bg-success"><i class="bi bi-person-badge"></i><span class="d-none d-sm-inline"> Koordinator</span></span>
                 <?php else: ?>
-                  <span class="badge bg-primary"><i class="bi bi-person"></i> Warga</span>
+                  <span class="badge bg-primary"><i class="bi bi-person"></i><span class="d-none d-sm-inline"> Warga</span></span>
                 <?php endif; ?>
               </td>
               <td class="text-end">

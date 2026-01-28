@@ -88,10 +88,10 @@ function formatDateIdAdmin($date, $bulan, $hariNames) {
           <thead class="table-dark">
             <tr>
               <th>Warga</th>
-              <th>Tanggal Request</th>
-              <th>Alasan</th>
+              <th>Tanggal</th>
+              <th class="hide-mobile">Alasan</th>
               <th>Status</th>
-              <th style="width: 180px">Aksi</th>
+              <th style="width: 120px">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -108,7 +108,7 @@ function formatDateIdAdmin($date, $bulan, $hariNames) {
               <tr>
                 <td>
                   <div class="fw-semibold"><?php echo htmlspecialchars($userName); ?></div>
-                  <div class="small text-muted">
+                  <div class="small text-muted d-none d-sm-block">
                     Blok <?php echo htmlspecialchars($blok); ?>
                     <?php if ($phone): ?>
                       · <?php echo htmlspecialchars($phone); ?>
@@ -116,10 +116,10 @@ function formatDateIdAdmin($date, $bulan, $hariNames) {
                   </div>
                 </td>
                 <td>
-                  <div class="fw-semibold"><?php echo formatDateIdAdmin($r['requested_date'], $bulan, $hariNames); ?></div>
-                  <div class="small text-muted">Diajukan: <?php echo date('d/m/Y H:i', strtotime($r['created_at'])); ?></div>
+                  <div class="fw-semibold"><?php echo date('d/m', strtotime($r['requested_date'])); ?><span class="d-none d-sm-inline">/<?php echo date('Y', strtotime($r['requested_date'])); ?></span></div>
+                  <div class="small text-muted d-none d-sm-block"><?php echo $hariNames[(int)date('w', strtotime($r['requested_date']))]; ?></div>
                 </td>
-                <td>
+                <td class="hide-mobile">
                   <div class="small"><?php echo htmlspecialchars($reason); ?></div>
                 </td>
                 <td>
@@ -134,14 +134,14 @@ function formatDateIdAdmin($date, $bulan, $hariNames) {
                   <?php if ($status === 'pending'): ?>
                     <!-- Approve Button with Modal -->
                     <button type="button" class="btn btn-sm btn-success me-1" 
-                            data-bs-toggle="modal" data-bs-target="#approveModal<?php echo $r['id']; ?>">
-                      <i class="bi bi-check-lg"></i> Setujui
+                            data-bs-toggle="modal" data-bs-target="#approveModal<?php echo $r['id']; ?>" title="Setujui">
+                      <i class="bi bi-check-lg"></i><span class="d-none d-sm-inline"> Setujui</span>
                     </button>
                     
                     <!-- Reject Button with Modal -->
                     <button type="button" class="btn btn-sm btn-outline-danger" 
-                            data-bs-toggle="modal" data-bs-target="#rejectModal<?php echo $r['id']; ?>">
-                      <i class="bi bi-x-lg"></i> Tolak
+                            data-bs-toggle="modal" data-bs-target="#rejectModal<?php echo $r['id']; ?>" title="Tolak">
+                      <i class="bi bi-x-lg"></i><span class="d-none d-sm-inline"> Tolak</span>
                     </button>
 
                     <!-- Approve Modal -->

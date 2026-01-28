@@ -201,7 +201,7 @@ $isLoggedIn = ($user !== null);
               <thead>
                 <tr>
                   <th>Tanggal</th>
-                  <th>Hari</th>
+                  <th class="hide-mobile">Hari</th>
                   <?php if ($showAllNames): ?><th>Warga Bertugas</th><?php endif; ?>
                 </tr>
               </thead>
@@ -220,11 +220,12 @@ $isLoggedIn = ($user !== null);
                   <tr class="<?php echo $rowClass; ?>">
                     <td>
                       <?php echo date('d', strtotime($date)); ?>
+                      <span class="d-inline d-sm-none text-muted"><?php echo substr($hariNames[$dayNum], 0, 3); ?></span>
                       <?php if ($isToday): ?>
                         <span class="badge bg-success">Hari Ini</span>
                       <?php endif; ?>
                     </td>
-                    <td><?php echo $hariNames[$dayNum]; ?></td>
+                    <td class="hide-mobile"><?php echo $hariNames[$dayNum]; ?></td>
                     <?php if ($showAllNames): ?>
                       <td>
                         <?php foreach ($daySchedules as $s): 

@@ -125,9 +125,9 @@ $hariNames = array('Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu
           <thead class="table-dark">
             <tr>
               <th>Tanggal</th>
-              <th>Hari</th>
+              <th class="hide-mobile">Hari</th>
               <th>Warga Bertugas</th>
-              <th style="width: 80px">Aksi</th>
+              <th style="width: 60px">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -141,11 +141,12 @@ $hariNames = array('Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu
               <tr class="<?php echo $rowClass; ?>">
                 <td>
                   <span class="fw-semibold"><?php echo date('d', strtotime($date)); ?></span>
+                  <span class="d-inline d-sm-none text-muted"><?php echo substr($dayName, 0, 3); ?></span>
                   <?php if ($isToday): ?>
                     <span class="badge bg-success ms-1">Hari Ini</span>
                   <?php endif; ?>
                 </td>
-                <td><?php echo htmlspecialchars($dayName); ?></td>
+                <td class="hide-mobile"><?php echo htmlspecialchars($dayName); ?></td>
                 <td>
                   <?php foreach ($dayItems as $it): 
                     $userName = isset($it['user_name']) && $it['user_name'] ? $it['user_name'] : $it['username'];
