@@ -286,7 +286,7 @@ $role = Auth::role();
       z-index: 1030;
       background: white !important;
       box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
-      padding: 8px 0 12px 0;
+      padding: 6px 0 8px 0;
     }
     .bottom-nav-item {
       display: flex;
@@ -294,14 +294,14 @@ $role = Auth::role();
       align-items: center;
       text-decoration: none;
       color: #6c757d;
-      font-size: 12px;
-      padding: 4px 12px;
-      border-radius: 12px;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 10px;
       transition: all 0.2s ease;
     }
     .bottom-nav-item i {
-      font-size: 22px;
-      margin-bottom: 2px;
+      font-size: 18px;
+      margin-bottom: 1px;
     }
     .bottom-nav-item:hover, .bottom-nav-item.active {
       color: #667eea;
@@ -317,7 +317,7 @@ $role = Auth::role();
     
     /* Add padding bottom to main content for fixed bottom nav */
     main {
-      padding-bottom: 80px !important;
+      padding-bottom: 60px !important;
     }
     
     /* ===== RESPONSIVE DESIGN ===== */
@@ -368,11 +368,11 @@ $role = Auth::role();
       }
       
       .bottom-nav-item {
-        font-size: 10px;
-        padding: 4px 8px;
+        font-size: 9px;
+        padding: 3px 6px;
       }
       .bottom-nav-item i {
-        font-size: 18px;
+        font-size: 16px;
       }
       
       .icon-circle {
@@ -394,11 +394,11 @@ $role = Auth::role();
       }
       
       .bottom-nav-item {
-        font-size: 11px;
-        padding: 4px 10px;
+        font-size: 10px;
+        padding: 3px 8px;
       }
       .bottom-nav-item i {
-        font-size: 20px;
+        font-size: 18px;
       }
     }
     
@@ -409,7 +409,7 @@ $role = Auth::role();
       }
       
       .bottom-nav-item {
-        padding: 6px 16px;
+        padding: 4px 12px;
       }
     }
     
