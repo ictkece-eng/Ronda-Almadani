@@ -4,7 +4,6 @@ $title = 'Admin - Koordinator Ronda';
 $items = isset($items) ? $items : array();
 $csrf = isset($csrf) ? $csrf : '';
 $error = isset($error) ? $error : null;
-$debug = isset($debug) ? $debug : null;
 
 ?>
 
@@ -23,12 +22,6 @@ $debug = isset($debug) ? $debug : null;
 <?php if ($error): ?>
   <div class="alert alert-danger">
     <i class="bi bi-exclamation-triangle"></i> <?php echo htmlspecialchars($error); ?>
-  </div>
-<?php endif; ?>
-
-<?php if ($debug): ?>
-  <div class="alert alert-warning small">
-    <i class="bi bi-bug"></i> Debug: <?php echo htmlspecialchars($debug); ?>
   </div>
 <?php endif; ?>
 

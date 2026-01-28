@@ -4,7 +4,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\Controller;
-use App\Models\CoordinatorModel;
+use App\Models\UserModel;
 use App\Models\ScheduleModel;
 use PDO;
 use Exception;
@@ -58,7 +58,8 @@ final class HomeController extends Controller
                 // Get today's schedule (for any user)
                 $todaySchedule = $scheduleModel->findByDate(date('Y-m-d'));
                 
-                $coordinators = (new CoordinatorModel($this->pdo))->all();
+                // Get coordinators from users table (users with role 'coordinator')
+                $coordinators = (new UserModel($this->pdo))->allCoordinators();
             } catch (Exception $e) {
                 $dbError = $e->getMessage();
             }

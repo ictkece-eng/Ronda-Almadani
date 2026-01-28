@@ -25,23 +25,10 @@ final class AdminCoordinatorController extends Controller
 
         $items = array();
         $error = null;
-        $debug = null;
         if ($this->pdo) {
             try {
                 $userModel = new UserModel($this->pdo);
                 $items = $userModel->allCoordinators();
-                
-                // Debug: check what roles exist in database
-                $stmt = $this->pdo->query("SELECT DISTINCT role FROM users");
-                $roles = $stmt->fetchAll(\PDO::FETCH_COLUMN);
-                $debug = 'Roles in DB: ' . implode(', ', $roles);
-                
-                // Also check if there are users with 'Koordinator' (capital K) or other variations
-                $stmt2 = $this->pdo->query("SELECT id, name, role FROM users WHERE role LIKE '%oord%' OR role LIKE '%OORD%'");
-                $coordUsers = $stmt2->fetchAll();
-                if (!empty($coordUsers)) {
-                    $debug .= ' | Found coord-like: ' . json_encode($coordUsers);
-                }
             } catch (\Exception $e) {
                 error_log('Admin coordinators index DB error: ' . $e->getMessage());
                 $error = 'Database error: ' . $e->getMessage();
@@ -55,7 +42,6 @@ final class AdminCoordinatorController extends Controller
         $this->view('admin/coordinators/index', array(
             'items' => $items,
             'error' => $error,
-            'debug' => $debug,
             'csrf' => Csrf::token(),
         ));
     }

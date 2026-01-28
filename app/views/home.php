@@ -263,12 +263,12 @@ if (!$isAdmin && count($todaySchedules) > 0) {
           <div class="vstack gap-2">
             <?php foreach ($coordinators as $c): 
               $cName = isset($c['name']) ? $c['name'] : '';
-              $cArea = isset($c['area']) ? $c['area'] : '';
+              $cBlok = isset($c['blok']) ? $c['blok'] : '';
               $cPhone = isset($c['phone']) ? $c['phone'] : '';
             ?>
               <div class="p-2 bg-white border rounded">
                 <div class="fw-semibold"><?php echo htmlspecialchars($cName); ?></div>
-                <div class="small text-muted"><?php echo htmlspecialchars($cArea); ?></div>
+                <div class="small text-muted">Blok <?php echo htmlspecialchars($cBlok); ?></div>
                 <?php if ($cPhone): ?>
                   <a href="tel:<?php echo htmlspecialchars($cPhone); ?>" class="small">
                     📞 <?php echo htmlspecialchars($cPhone); ?>
