@@ -30,7 +30,8 @@ final class AdminRequestController extends Controller
      */
     public function index()
     {
-        if (!Auth::check() || Auth::role() !== 'admin') {
+        $role = Auth::role();
+        if (!Auth::check() || ($role !== 'admin' && $role !== 'coordinator')) {
             $this->redirect('/login');
         }
 
@@ -44,11 +45,15 @@ final class AdminRequestController extends Controller
             $pendingCount = $model->countPending();
         }
 
-        $this->render('admin/requests/index', array(
+        // Use different view for coordinator
+        $viewPath = $role === 'coordinator' ? 'coordinator/requests' : 'admin/requests/index';
+        
+        $this->render($viewPath, array(
             'requests' => $requests,
             'pendingCount' => $pendingCount,
             'currentStatus' => $status,
-            'csrf' => Csrf::token()
+            'csrf' => Csrf::token(),
+            'user' => Auth::user()
         ));
     }
 
@@ -57,7 +62,8 @@ final class AdminRequestController extends Controller
      */
     public function show()
     {
-        if (!Auth::check() || Auth::role() !== 'admin') {
+        $role = Auth::role();
+        if (!Auth::check() || ($role !== 'admin' && $role !== 'coordinator')) {
             $this->redirect('/login');
         }
 
@@ -85,18 +91,21 @@ final class AdminRequestController extends Controller
      */
     public function approve()
     {
-        if (!Auth::check() || Auth::role() !== 'admin') {
+        $role = Auth::role();
+        $redirectPath = $role === 'coordinator' ? '/coordinator/requests' : '/admin/requests';
+        
+        if (!Auth::check() || ($role !== 'admin' && $role !== 'coordinator')) {
             $this->redirect('/login');
         }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirect('/admin/requests');
+            $this->redirect($redirectPath);
         }
 
         $csrfToken = isset($_POST['_csrf']) ? $_POST['_csrf'] : '';
-        if (!Csrf::validate($csrfToken)) {
+        if (!Csrf::verify($csrfToken)) {
             $this->flashError('Token tidak valid.');
-            $this->redirect('/admin/requests');
+            $this->redirect($redirectPath);
         }
 
         $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
@@ -113,7 +122,7 @@ final class AdminRequestController extends Controller
             }
         }
 
-        $this->redirect('/admin/requests');
+        $this->redirect($redirectPath);
     }
 
     /**
@@ -121,18 +130,21 @@ final class AdminRequestController extends Controller
      */
     public function reject()
     {
-        if (!Auth::check() || Auth::role() !== 'admin') {
+        $role = Auth::role();
+        $redirectPath = $role === 'coordinator' ? '/coordinator/requests' : '/admin/requests';
+        
+        if (!Auth::check() || ($role !== 'admin' && $role !== 'coordinator')) {
             $this->redirect('/login');
         }
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirect('/admin/requests');
+            $this->redirect($redirectPath);
         }
 
         $csrfToken = isset($_POST['_csrf']) ? $_POST['_csrf'] : '';
-        if (!Csrf::validate($csrfToken)) {
+        if (!Csrf::verify($csrfToken)) {
             $this->flashError('Token tidak valid.');
-            $this->redirect('/admin/requests');
+            $this->redirect($redirectPath);
         }
 
         $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
@@ -149,6 +161,6 @@ final class AdminRequestController extends Controller
             }
         }
 
-        $this->redirect('/admin/requests');
+        $this->redirect($redirectPath);
     }
 }

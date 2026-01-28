@@ -78,6 +78,7 @@ final class HomeController extends Controller
             'dbError' => $dbError,
             'user' => $user,
             'isAdmin' => $isAdmin,
+            'isCoordinator' => Auth::role() === 'coordinator',
             'month' => $month,
         ]);
     }

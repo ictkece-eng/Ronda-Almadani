@@ -7,6 +7,7 @@ $todaySchedule = isset($todaySchedule) ? $todaySchedule : null;
 $dbError = isset($dbError) ? $dbError : null;
 $user = isset($user) ? $user : null;
 $isAdmin = isset($isAdmin) ? $isAdmin : false;
+$isCoordinator = isset($isCoordinator) ? $isCoordinator : false;
 $month = isset($month) ? $month : date('Y-m');
 
 $userName = 'User';
@@ -73,6 +74,11 @@ if (!$isAdmin && count($todaySchedules) > 0) {
             </div>
           </div>
           <div class="text-end">
+            <?php if ($isCoordinator): ?>
+              <a href="<?php echo htmlspecialchars($baseUrl); ?>/coordinator/requests" class="btn btn-sm btn-warning mb-2" title="Kelola request jadwal warga">
+                <i class="bi bi-clipboard-check"></i> Approve Request
+              </a>
+            <?php endif; ?>
             <?php if (!$isAdmin): ?>
               <?php
               // Next month name
