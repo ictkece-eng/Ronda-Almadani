@@ -129,6 +129,17 @@ final class UserModel
         $stmt->execute(array('id' => (int)$id));
     }
 
+    /**
+     * Get all coordinators (users with role 'coordinator')
+     * @return array
+     */
+    public function allCoordinators()
+    {
+        $stmt = $this->pdo->query("SELECT id, username, name, blok, phone, role FROM users WHERE role = 'coordinator' ORDER BY name ASC");
+        $rows = $stmt->fetchAll();
+        return $rows ? $rows : array();
+    }
+
     public function usernameExists($username, $excludeId = null)
     {
         if ($excludeId !== null) {

@@ -6,7 +6,7 @@ use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\Csrf;
 use App\Core\Flash;
-use App\Models\CoordinatorModel;
+use App\Models\UserModel;
 use PDO;
 
 final class AdminCoordinatorController extends Controller
@@ -26,10 +26,10 @@ final class AdminCoordinatorController extends Controller
         $items = array();
         if ($this->pdo) {
             try {
-                $items = (new CoordinatorModel($this->pdo))->all();
+                $items = (new UserModel($this->pdo))->allCoordinators();
             } catch (\Exception $e) {
                 error_log('Admin coordinators index DB error: ' . $e->getMessage());
-                Flash::set('error', 'Database belum siap. Pastikan sudah menjalankan database/schema.sql dan database/seed.sql.');
+                Flash::set('error', 'Database belum siap.');
                 $items = array();
             }
         }
