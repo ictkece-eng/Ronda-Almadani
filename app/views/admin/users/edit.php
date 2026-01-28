@@ -13,6 +13,8 @@ $itemId = isset($item['id']) ? (int)$item['id'] : 0;
 $itemName = isset($item['name']) ? $item['name'] : '';
 $itemBlok = isset($item['blok']) ? $item['blok'] : '';
 $itemPhone = isset($item['phone']) ? $item['phone'] : '';
+$itemRole = isset($item['role']) ? $item['role'] : 'user';
+$isCoordinator = $itemRole === 'coordinator';
 ?>
 
 <?php include __DIR__ . '/../_nav.php'; ?>
@@ -46,6 +48,17 @@ $itemPhone = isset($item['phone']) ? $item['phone'] : '';
         <label for="phone" class="form-label">No HP <span class="text-danger">*</span></label>
         <input type="tel" class="form-control" id="phone" name="phone" required
                value="<?php echo htmlspecialchars($itemPhone); ?>" placeholder="08xxxxxxxxxx">
+      </div>
+
+      <!-- Coordinator Checkbox -->
+      <div class="col-12">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" role="switch" id="is_coordinator" name="is_coordinator" value="1"<?php echo $isCoordinator ? ' checked' : ''; ?>>
+          <label class="form-check-label" for="is_coordinator">
+            <i class="bi bi-person-badge"></i> Jadikan sebagai Koordinator
+          </label>
+        </div>
+        <small class="text-muted">Koordinator dapat mengatur jadwal ronda dan juga ikut dalam jadwal ronda.</small>
       </div>
 
       <div class="col-12">
