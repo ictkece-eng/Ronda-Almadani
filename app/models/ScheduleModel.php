@@ -128,29 +128,116 @@ final class ScheduleModel
     }
 
     /**
+     * Delete schedules for month, excluding specific user+date pairs (from approved requests)
+     * @param string $month Format: 'YYYY-MM'
+     * @param array $excludePairs Array of ['user_id' => x, 'date' => 'Y-m-d']
+     */
+    public function deleteByMonthExcluding($month, array $excludePairs)
+    {
+        $startDate = $month . '-01';
+        $endDate = date('Y-m-t', strtotime($startDate));
+
+        if (empty($excludePairs)) {
+            // No exclusions, delete all
+            $this->deleteByMonth($month);
+            return;
+        }
+
+        // Build exclusion conditions
+        $excludeConditions = array();
+        foreach ($excludePairs as $pair) {
+            $uid = (int)$pair['user_id'];
+            $date = $pair['date'];
+            $excludeConditions[] = "(user_id = $uid AND schedule_date = '" . addslashes($date) . "')";
+        }
+
+        $sql = 'DELETE FROM schedules WHERE schedule_date BETWEEN :start AND :end';
+        if (count($excludeConditions) > 0) {
+            $sql .= ' AND NOT (' . implode(' OR ', $excludeConditions) . ')';
+        }
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(array('start' => $startDate, 'end' => $endDate));
+    }
+
+    /**
+     * Check if schedule exists for user on date
+     * @param int $userId
+     * @param string $date
+     * @return bool
+     */
+    public function existsForUserDate($userId, $date)
+    {
+        $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM schedules WHERE user_id = :uid AND schedule_date = :d');
+        $stmt->execute(array('uid' => (int)$userId, 'd' => $date));
+        return (int)$stmt->fetchColumn() > 0;
+    }
+
+    /**
      * Generate schedules for a month - distribute users across days
      * Multiple users per day (2-3), ensuring different bloks each day
+     * Respects approved requests - won't override them
      * @param string $month Format: 'YYYY-MM'
      * @param array $users Array of user data with 'id' and 'blok'
+     * @param array $approvedRequests Array of approved requests for this month
      * @return int Number of schedules created
      */
-    public function generateForMonth($month, array $users)
+    public function generateForMonth($month, array $users, array $approvedRequests = array())
     {
         if (empty($users)) {
             return 0;
         }
 
-        // Delete existing schedules for this month
-        $this->deleteByMonth($month);
+        // Build list of user+date pairs from approved requests to exclude from deletion
+        $excludePairs = array();
+        $approvedUserDates = array(); // Key: 'userId-date' for quick lookup
+        $approvedByDate = array(); // Key: date, Value: array of user_ids
+        
+        foreach ($approvedRequests as $ar) {
+            $uid = (int)$ar['user_id'];
+            $date = $ar['requested_date'];
+            $excludePairs[] = array('user_id' => $uid, 'date' => $date);
+            $approvedUserDates[$uid . '-' . $date] = true;
+            
+            if (!isset($approvedByDate[$date])) {
+                $approvedByDate[$date] = array();
+            }
+            $approvedByDate[$date][] = $uid;
+        }
+
+        // Delete existing schedules for this month, but keep approved request schedules
+        $this->deleteByMonthExcluding($month, $excludePairs);
 
         $startDate = $month . '-01';
         $daysInMonth = (int)date('t', strtotime($startDate));
-        $userCount = count($users);
+        
+        // Filter out users who already have approved request for any date this month
+        $approvedUserIds = array();
+        foreach ($approvedRequests as $ar) {
+            $approvedUserIds[(int)$ar['user_id']] = true;
+        }
+        
+        // Users available for auto-scheduling (those without approved requests)
+        $availableUsers = array();
+        foreach ($users as $user) {
+            if (!isset($approvedUserIds[(int)$user['id']])) {
+                $availableUsers[] = $user;
+            }
+        }
+        
+        $userCount = count($availableUsers);
+        if ($userCount === 0) {
+            // All users have approved requests, nothing to generate
+            return 0;
+        }
+        
         $created = 0;
 
+        // Calculate how many days have approved requests already
+        $daysWithApproved = count($approvedByDate);
+        $daysToFill = $daysInMonth; // We still assign to all days
+
         // Calculate users per day distribution
-        // Example: 66 users, 30 days = 2.2 per day
-        // So we need some days with 2 users, some with 3
         $basePerDay = (int)floor($userCount / $daysInMonth);
         $extraUsers = $userCount % $daysInMonth;
         
@@ -162,7 +249,7 @@ final class ScheduleModel
 
         // Group users by blok
         $blokGroups = array();
-        foreach ($users as $user) {
+        foreach ($availableUsers as $user) {
             $blok = isset($user['blok']) && $user['blok'] ? strtoupper(substr($user['blok'], 0, 1)) : 'X';
             if (!isset($blokGroups[$blok])) {
                 $blokGroups[$blok] = array();

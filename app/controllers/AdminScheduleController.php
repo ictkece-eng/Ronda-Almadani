@@ -7,6 +7,7 @@ use App\Core\Controller;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Models\ScheduleModel;
+use App\Models\ScheduleRequestModel;
 use App\Models\UserModel;
 use PDO;
 
@@ -34,10 +35,12 @@ final class AdminScheduleController extends Controller
 
         $items = array();
         $users = array();
+        $approvedCount = 0;
         if ($this->pdo) {
             try {
                 $items = (new ScheduleModel($this->pdo))->all($month);
                 $users = (new UserModel($this->pdo))->allNonAdmin();
+                $approvedCount = count((new ScheduleRequestModel($this->pdo))->getApprovedForMonth($month));
             } catch (\Exception $e) {
                 error_log('Admin schedules index DB error: ' . $e->getMessage());
                 Flash::set('error', 'Database belum siap.');
@@ -49,6 +52,7 @@ final class AdminScheduleController extends Controller
             'items' => $items,
             'users' => $users,
             'month' => $month,
+            'approvedCount' => $approvedCount,
             'csrf' => Csrf::token(),
         ));
     }
@@ -81,6 +85,7 @@ final class AdminScheduleController extends Controller
         try {
             $userModel = new UserModel($this->pdo);
             $scheduleModel = new ScheduleModel($this->pdo);
+            $requestModel = new ScheduleRequestModel($this->pdo);
 
             // Get all non-admin users (with blok info for scheduling)
             $users = $userModel->allNonAdmin();
@@ -90,10 +95,19 @@ final class AdminScheduleController extends Controller
                 $this->redirect('/admin/schedules?month=' . $month);
             }
 
-            // Pass full user data (including blok) for smart scheduling
-            $created = $scheduleModel->generateForMonth($month, $users);
+            // Get approved requests for this month (these will be preserved)
+            $approvedRequests = $requestModel->getApprovedForMonth($month);
+            $approvedCount = count($approvedRequests);
+
+            // Pass full user data (including blok) for smart scheduling, plus approved requests
+            $created = $scheduleModel->generateForMonth($month, $users, $approvedRequests);
             
-            Flash::set('success', 'Berhasil generate ' . $created . ' jadwal untuk bulan ' . $month . ' (blok tidak berurutan)');
+            $message = 'Berhasil generate ' . $created . ' jadwal untuk bulan ' . $month;
+            if ($approvedCount > 0) {
+                $message .= ' (+ ' . $approvedCount . ' jadwal dari request yang disetujui tetap dipertahankan)';
+            }
+            
+            Flash::set('success', $message);
         } catch (\Exception $e) {
             error_log('Generate schedules error: ' . $e->getMessage());
             Flash::set('error', 'Gagal generate jadwal: ' . $e->getMessage());

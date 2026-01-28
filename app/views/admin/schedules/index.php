@@ -5,6 +5,7 @@ $items = isset($items) ? $items : array();
 $users = isset($users) ? $users : array();
 $month = isset($month) ? $month : date('Y-m');
 $csrf = isset($csrf) ? $csrf : '';
+$approvedCount = isset($approvedCount) ? (int)$approvedCount : 0;
 
 // Month navigation
 $prevMonth = date('Y-m', strtotime($month . '-01 -1 month'));
@@ -52,11 +53,18 @@ $hariNames = array('Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu
 <!-- Actions -->
 <div class="card card-soft mb-3">
   <div class="card-body">
+    <?php if ($approvedCount > 0): ?>
+      <div class="alert alert-info mb-3">
+        <i class="bi bi-info-circle"></i> 
+        <strong><?php echo $approvedCount; ?> request jadwal sudah disetujui</strong> untuk bulan ini.
+        Jadwal dari request yang disetujui akan tetap dipertahankan saat generate ulang.
+      </div>
+    <?php endif; ?>
     <div class="d-flex flex-wrap gap-2">
       <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/schedules/generate" class="d-inline">
         <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
         <input type="hidden" name="month" value="<?php echo htmlspecialchars($month); ?>">
-        <button type="submit" class="btn btn-primary" onclick="return confirm('Generate jadwal untuk <?php echo htmlspecialchars($monthNameId); ?>? Jadwal lama akan dihapus.');">
+        <button type="submit" class="btn btn-primary" onclick="return confirm('Generate jadwal untuk <?php echo htmlspecialchars($monthNameId); ?>?<?php echo $approvedCount > 0 ? ' (' . $approvedCount . ' jadwal dari request yang disetujui akan dipertahankan)' : ' Jadwal lama akan dihapus.'; ?>');">
           <i class="bi bi-magic"></i> Generate Jadwal <?php echo htmlspecialchars($monthNameId); ?>
         </button>
       </form>

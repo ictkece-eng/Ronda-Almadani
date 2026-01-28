@@ -56,6 +56,28 @@ final class ScheduleRequestModel
     }
 
     /**
+     * Get approved requests for a specific month
+     * @param string $month Format: 'YYYY-MM'
+     * @return array
+     */
+    public function getApprovedForMonth($month)
+    {
+        $startDate = $month . '-01';
+        $endDate = date('Y-m-t', strtotime($startDate));
+        
+        $stmt = $this->pdo->prepare("
+            SELECT r.user_id, r.requested_date, u.name AS user_name, u.blok
+            FROM schedule_requests r
+            LEFT JOIN users u ON r.user_id = u.id
+            WHERE r.status = 'approved'
+              AND r.requested_date BETWEEN :start AND :end
+            ORDER BY r.requested_date ASC
+        ");
+        $stmt->execute(array('start' => $startDate, 'end' => $endDate));
+        return $stmt->fetchAll();
+    }
+
+    /**
      * Get requests by user ID
      * @param int $userId
      * @return array
