@@ -92,7 +92,7 @@ final class RequestController extends Controller
         }
 
         $csrfToken = isset($_POST['_csrf']) ? $_POST['_csrf'] : '';
-        if (!Csrf::validate($csrfToken)) {
+        if (!Csrf::verify($csrfToken)) {
             $this->flashError('Token tidak valid, silakan coba lagi.');
             $this->redirect('/requests/create');
         }
@@ -158,7 +158,7 @@ final class RequestController extends Controller
         }
 
         $csrfToken = isset($_POST['_csrf']) ? $_POST['_csrf'] : '';
-        if (!Csrf::validate($csrfToken)) {
+        if (!Csrf::verify($csrfToken)) {
             $this->flashError('Token tidak valid.');
             $this->redirect('/requests');
         }
