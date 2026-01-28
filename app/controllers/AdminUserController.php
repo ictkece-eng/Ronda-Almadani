@@ -7,7 +7,6 @@ use App\Core\Controller;
 use App\Core\Csrf;
 use App\Core\Flash;
 use App\Models\UserModel;
-use App\Models\CoordinatorModel;
 use PDO;
 
 final class AdminUserController extends Controller
@@ -63,60 +62,44 @@ final class AdminUserController extends Controller
             $this->redirect('/admin/users');
         }
 
-        $userType = isset($_POST['user_type']) ? trim((string)$_POST['user_type']) : 'user';
         $name = isset($_POST['name']) ? trim((string)$_POST['name']) : '';
         $blok = isset($_POST['blok']) ? trim((string)$_POST['blok']) : '';
         $phone = isset($_POST['phone']) ? trim((string)$_POST['phone']) : '';
-        $area = isset($_POST['area']) ? trim((string)$_POST['area']) : '';
+        $isCoordinator = isset($_POST['is_coordinator']) && $_POST['is_coordinator'] === '1';
 
-        if ($name === '') {
-            Flash::set('error', 'Nama wajib diisi.');
+        if ($name === '' || $blok === '' || $phone === '') {
+            Flash::set('error', 'Nama, Blok, dan No HP wajib diisi.');
             $this->redirect('/admin/users/create');
         }
 
-        // Handle based on user type
-        if ($userType === 'coordinator') {
-            // Create coordinator
-            try {
-                (new CoordinatorModel($this->pdo))->create($name, $phone, $area);
-                Flash::set('success', 'Koordinator "' . $name . '" berhasil ditambahkan.');
-            } catch (\Exception $e) {
-                error_log('Create coordinator error: ' . $e->getMessage());
-                Flash::set('error', 'Gagal menambah koordinator.');
+        // Set role based on coordinator checkbox
+        $role = $isCoordinator ? 'coordinator' : 'user';
+        $password = 'password';
+
+        // Auto-generate username from name
+        $username = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $name));
+        if ($username === '') {
+            $username = 'user';
+        }
+
+        try {
+            $model = new UserModel($this->pdo);
+
+            // Make username unique by adding number if exists
+            $baseUsername = $username;
+            $counter = 1;
+            while ($model->usernameExists($username)) {
+                $username = $baseUsername . $counter;
+                $counter++;
             }
-        } else {
-            // Create user (warga)
-            if ($blok === '' || $phone === '') {
-                Flash::set('error', 'Blok dan No HP wajib diisi untuk Warga.');
-                $this->redirect('/admin/users/create');
-            }
+
+            $model->create($username, $name, $blok, $phone, $role, $password);
             
-            $role = 'user';
-            $password = 'password';
-
-            // Auto-generate username from name
-            $username = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $name));
-            if ($username === '') {
-                $username = 'user';
-            }
-
-            try {
-                $model = new UserModel($this->pdo);
-
-                // Make username unique by adding number if exists
-                $baseUsername = $username;
-                $counter = 1;
-                while ($model->usernameExists($username)) {
-                    $username = $baseUsername . $counter;
-                    $counter++;
-                }
-
-                $model->create($username, $name, $blok, $phone, $role, $password);
-                Flash::set('success', 'Warga berhasil ditambahkan. Username: ' . $username);
-            } catch (\Exception $e) {
-                error_log('Create user error: ' . $e->getMessage());
-                Flash::set('error', 'Gagal menambah warga.');
-            }
+            $roleLabel = $isCoordinator ? 'Koordinator' : 'Warga';
+            Flash::set('success', $roleLabel . ' berhasil ditambahkan. Username: ' . $username);
+        } catch (\Exception $e) {
+            error_log('Create user error: ' . $e->getMessage());
+            Flash::set('error', 'Gagal menambah warga.');
         }
 
         $this->redirect('/admin/users');
@@ -166,15 +149,19 @@ final class AdminUserController extends Controller
         $name = isset($_POST['name']) ? trim((string)$_POST['name']) : '';
         $blok = isset($_POST['blok']) ? trim((string)$_POST['blok']) : '';
         $phone = isset($_POST['phone']) ? trim((string)$_POST['phone']) : '';
+        $isCoordinator = isset($_POST['is_coordinator']) && $_POST['is_coordinator'] === '1';
 
         if ($id <= 0 || $name === '' || $blok === '' || $phone === '') {
             Flash::set('error', 'Nama, Blok, dan No HP wajib diisi.');
             $this->redirect('/admin/users');
         }
 
+        // Set role based on coordinator checkbox
+        $role = $isCoordinator ? 'coordinator' : 'user';
+
         try {
             $model = new UserModel($this->pdo);
-            $model->updateSimple($id, $name, $blok, $phone);
+            $model->updateWithRole($id, $name, $blok, $phone, $role);
             Flash::set('success', 'Warga berhasil diupdate.');
         } catch (\Exception $e) {
             error_log('Update user error: ' . $e->getMessage());
