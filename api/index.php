@@ -97,6 +97,11 @@ $router->get('/admin/requests', function () use ($adminRequests) { $adminRequest
 $router->post('/admin/requests/approve', function () use ($adminRequests) { $adminRequests->approve(); });
 $router->post('/admin/requests/reject', function () use ($adminRequests) { $adminRequests->reject(); });
 
+// Coordinator Requests (same controller, different view)
+$router->get('/coordinator/requests', function () use ($adminRequests) { $adminRequests->index(); });
+$router->post('/coordinator/requests/approve', function () use ($adminRequests) { $adminRequests->approve(); });
+$router->post('/coordinator/requests/reject', function () use ($adminRequests) { $adminRequests->reject(); });
+
 // User Requests (warga request jadwal)
 $router->get('/requests', function () use ($requests) { $requests->index(); });
 $router->get('/requests/create', function () use ($requests) { $requests->create(); });
