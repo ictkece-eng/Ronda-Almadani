@@ -33,10 +33,12 @@ if (isset($GLOBALS['pdo']) && $GLOBALS['pdo']) {
     }
 }
 
-$dashboardActive = $active('/admin') && !$active('/admin/schedules') && !$active('/admin/coordinators') && !$active('/admin/users') && !$active('/admin/requests');
+
+$dashboardActive = $active('/admin') && !$active('/admin/schedules') && !$active('/admin/coordinators') && !$active('/admin/users') && !$active('/admin/requests') && !$active('/admin/replacements');
 $usersActive = $active('/admin/users');
 $schedulesActive = $active('/admin/schedules');
 $requestsActive = $active('/admin/requests');
+$replacementsActive = $active('/admin/replacements');
 $coordinatorsActive = $active('/admin/coordinators');
 
 ?>
@@ -62,6 +64,9 @@ $coordinatorsActive = $active('/admin/coordinators');
     </li>
     <li class="nav-item">
       <a class="nav-link <?php echo $coordinatorsActive ? 'active' : ''; ?>" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/coordinators">Koordinator</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link <?php echo $replacementsActive ? 'active' : ''; ?>" href="<?php echo htmlspecialchars($baseUrl); ?>/admin/replacements">Pengganti</a>
     </li>
     <li class="nav-item ms-auto">
       <a class="nav-link" href="<?php echo htmlspecialchars($baseUrl); ?>/">Beranda</a>
