@@ -203,6 +203,7 @@ $isLoggedIn = ($user !== null);
                   <th>Tanggal</th>
                   <th class="hide-mobile">Hari</th>
                   <?php if ($showAllNames): ?><th>Warga Bertugas</th><?php endif; ?>
+                  <?php if ($isLoggedIn && !$isAdmin): ?><th style="width: 100px">Aksi</th><?php endif; ?>
                 </tr>
               </thead>
               <tbody>
@@ -237,6 +238,30 @@ $isLoggedIn = ($user !== null);
                             <small class="opacity-75">(<?php echo htmlspecialchars($sBlok); ?>)</small>
                           </span>
                         <?php endforeach; ?>
+                      </td>
+                    <?php endif; ?>
+                    <?php if ($isLoggedIn && !$isAdmin): ?>
+                      <td>
+                        <?php 
+                        // Find if this is user's schedule and get schedule_id
+                        $myScheduleId = null;
+                        foreach ($daySchedules as $s) {
+                          if (isset($s['user_id']) && (int)$s['user_id'] === $userId) {
+                            $myScheduleId = $s['id'];
+                            break;
+                          }
+                        }
+                        if ($myScheduleId && !$isPast): 
+                        ?>
+                          <a href="<?php echo htmlspecialchars($baseUrl); ?>/replacements/create?schedule_id=<?php echo (int)$myScheduleId; ?>" 
+                             class="btn btn-sm btn-outline-warning" title="Minta Pengganti">
+                            <i class="bi bi-arrow-repeat"></i><span class="d-none d-md-inline"> Ganti</span>
+                          </a>
+                        <?php elseif ($myScheduleId && $isPast): ?>
+                          <span class="text-muted small">-</span>
+                        <?php else: ?>
+                          <span class="text-muted">-</span>
+                        <?php endif; ?>
                       </td>
                     <?php endif; ?>
                   </tr>
