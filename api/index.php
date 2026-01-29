@@ -9,6 +9,7 @@ $config = require __DIR__ . '/../config/config.php';
 // On Vercel, BASE_URL is always empty (root level deployment)
 // The /api/index.php serverless function handles all routes from '/'
 define('BASE_URL', '');
+$baseUrl = BASE_URL;
 
 require_once __DIR__ . '/../app/models/UserModel.php';
 require_once __DIR__ . '/../app/models/ScheduleModel.php';
