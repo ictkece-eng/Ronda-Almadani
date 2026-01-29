@@ -77,15 +77,16 @@ final class AdminUserController extends Controller
         $name = isset($_POST['name']) ? trim((string)$_POST['name']) : '';
         $blok = isset($_POST['blok']) ? trim((string)$_POST['blok']) : '';
         $phone = isset($_POST['phone']) ? trim((string)$_POST['phone']) : '';
-        $isCoordinator = isset($_POST['is_coordinator']) && $_POST['is_coordinator'] === '1';
+        $userRole = isset($_POST['user_role']) ? trim((string)$_POST['user_role']) : 'user';
 
         if ($name === '' || $blok === '' || $phone === '') {
             Flash::set('error', 'Nama, Blok, dan No HP wajib diisi.');
             $this->redirect('/admin/users/create');
         }
 
-        // Set role based on coordinator checkbox
-        $role = $isCoordinator ? 'coordinator' : 'user';
+        // Validate role
+        $validRoles = array('user', 'coordinator', 'backup');
+        $role = in_array($userRole, $validRoles) ? $userRole : 'user';
         $password = 'password';
 
         // Auto-generate username from name
@@ -107,7 +108,8 @@ final class AdminUserController extends Controller
 
             $model->create($username, $name, $blok, $phone, $role, $password);
             
-            $roleLabel = $isCoordinator ? 'Koordinator' : 'Warga';
+            $roleLabels = array('user' => 'Warga', 'coordinator' => 'Koordinator', 'backup' => 'Backup');
+            $roleLabel = isset($roleLabels[$role]) ? $roleLabels[$role] : 'Warga';
             Flash::set('success', $roleLabel . ' berhasil ditambahkan. Username: ' . $username);
         } catch (\Exception $e) {
             error_log('Create user error: ' . $e->getMessage());
@@ -161,15 +163,16 @@ final class AdminUserController extends Controller
         $name = isset($_POST['name']) ? trim((string)$_POST['name']) : '';
         $blok = isset($_POST['blok']) ? trim((string)$_POST['blok']) : '';
         $phone = isset($_POST['phone']) ? trim((string)$_POST['phone']) : '';
-        $isCoordinator = isset($_POST['is_coordinator']) && $_POST['is_coordinator'] === '1';
+        $userRole = isset($_POST['user_role']) ? trim((string)$_POST['user_role']) : 'user';
 
         if ($id <= 0 || $name === '' || $blok === '' || $phone === '') {
             Flash::set('error', 'Nama, Blok, dan No HP wajib diisi.');
             $this->redirect('/admin/users');
         }
 
-        // Set role based on coordinator checkbox
-        $role = $isCoordinator ? 'coordinator' : 'user';
+        // Validate role
+        $validRoles = array('user', 'coordinator', 'backup');
+        $role = in_array($userRole, $validRoles) ? $userRole : 'user';
 
         try {
             $model = new UserModel($this->pdo);
