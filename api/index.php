@@ -23,6 +23,7 @@ require_once __DIR__ . '/../app/controllers/AdminScheduleController.php';
 require_once __DIR__ . '/../app/controllers/AdminCoordinatorController.php';
 require_once __DIR__ . '/../app/controllers/AdminUserController.php';
 require_once __DIR__ . '/../app/controllers/AdminRequestController.php';
+require_once __DIR__ . '/../app/controllers/AdminReplacementController.php';
 require_once __DIR__ . '/../app/controllers/RequestController.php';
 require_once __DIR__ . '/../app/controllers/ReplacementController.php';
 require_once __DIR__ . '/../app/controllers/CoordinatorReplacementController.php';
