@@ -125,6 +125,30 @@ $showAllNames = (!$isLoggedIn || $isAdmin || $isCoordinator);
 .table-jadwal tbody tr.row-today {
     background-color: #fff3cd !important;
 }
+.table-jadwal tbody tr.row-sunday td {
+    background-color: #ffebee !important;
+    color: #c62828;
+}
+.table-jadwal tbody tr.row-sunday td.date-cell {
+    background-color: #ffcdd2 !important;
+    font-weight: bold;
+}
+.table-jadwal tbody tr.row-saturday td {
+    background-color: #e3f2fd !important;
+    color: #1565c0;
+}
+.table-jadwal tbody tr.row-saturday td.date-cell {
+    background-color: #bbdefb !important;
+    font-weight: bold;
+}
+.table-jadwal tbody tr.row-today td {
+    background-color: #fff3cd !important;
+    color: #856404;
+}
+.table-jadwal tbody tr.row-today td.date-cell {
+    background-color: #ffe69c !important;
+    font-weight: bold;
+}
 .sidebar-box {
     border: 2px solid #c9a227;
     border-radius: 8px;
@@ -271,7 +295,18 @@ $showAllNames = (!$isLoggedIn || $isAdmin || $isCoordinator);
                             $dayYear = date('Y', strtotime($date));
                             $isToday = ($date === date('Y-m-d'));
                             $isPast = ($date < date('Y-m-d'));
-                            $rowClass = $isToday ? 'row-today' : '';
+                            $isSunday = ($dayNum === 0);
+                            $isSaturday = ($dayNum === 6);
+                            
+                            // Row class priority: today > sunday > saturday
+                            $rowClass = '';
+                            if ($isToday) {
+                                $rowClass = 'row-today';
+                            } elseif ($isSunday) {
+                                $rowClass = 'row-sunday';
+                            } elseif ($isSaturday) {
+                                $rowClass = 'row-saturday';
+                            }
                             
                             // Format: Senin, 01 Desember 2025
                             $formattedDate = $hariNames[$dayNum] . ', ' . str_pad($dayDate, 2, '0', STR_PAD_LEFT) . ' ' . $bulan[$dayMonth] . ' ' . $dayYear;
@@ -292,10 +327,14 @@ $showAllNames = (!$isLoggedIn || $isAdmin || $isCoordinator);
                             ?>
                             <tr class="<?php echo $rowClass; ?>">
                                 <?php if ($firstRow): ?>
-                                <td rowspan="<?php echo $rowCount; ?>" class="<?php echo $isToday ? 'fw-bold' : ''; ?>">
+                                <td rowspan="<?php echo $rowCount; ?>" class="date-cell<?php echo $isToday ? ' fw-bold' : ''; ?>">
                                     <?php echo htmlspecialchars($formattedDate); ?>
                                     <?php if ($isToday): ?>
                                         <span class="badge bg-success">Hari Ini</span>
+                                    <?php elseif ($isSunday): ?>
+                                        <span class="badge bg-danger">Minggu</span>
+                                    <?php elseif ($isSaturday): ?>
+                                        <span class="badge bg-primary">Sabtu</span>
                                     <?php endif; ?>
                                 </td>
                                 <?php endif; ?>
