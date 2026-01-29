@@ -30,15 +30,86 @@ final class AuthController extends Controller
             $role = Auth::role();
             if ($role === 'admin') {
                 $this->redirect('/admin');
+            } elseif ($role === 'coordinator') {
+                $this->redirect('/coordinator/replacements');
             } else {
                 $this->redirect('/');
             }
             return;
         }
         
-        $this->view('auth/login', [
+        $this->view('auth/login', array(
             'csrf' => Csrf::token(),
-        ]);
+        ));
+    }
+
+    /**
+     * Show login page for Warga
+     */
+    public function showWargaLogin()
+    {
+        // If already logged in as warga, redirect to home
+        if (Auth::check()) {
+            $role = Auth::role();
+            if ($role === 'admin') {
+                $this->redirect('/admin');
+            } elseif ($role === 'coordinator') {
+                $this->redirect('/coordinator/replacements');
+            } else {
+                $this->redirect('/');
+            }
+            return;
+        }
+        
+        $this->view('auth/login_warga', array(
+            'csrf' => Csrf::token(),
+        ));
+    }
+
+    /**
+     * Show login page for Coordinator
+     */
+    public function showCoordinatorLogin()
+    {
+        // If already logged in as coordinator, redirect to coordinator panel
+        if (Auth::check()) {
+            $role = Auth::role();
+            if ($role === 'admin') {
+                $this->redirect('/admin');
+            } elseif ($role === 'coordinator') {
+                $this->redirect('/coordinator/replacements');
+            } else {
+                $this->redirect('/');
+            }
+            return;
+        }
+        
+        $this->view('auth/login_coordinator', array(
+            'csrf' => Csrf::token(),
+        ));
+    }
+
+    /**
+     * Show login page for Admin
+     */
+    public function showAdminPortalLogin()
+    {
+        // If already logged in as admin, redirect to admin panel
+        if (Auth::check()) {
+            $role = Auth::role();
+            if ($role === 'admin') {
+                $this->redirect('/admin');
+            } elseif ($role === 'coordinator') {
+                $this->redirect('/coordinator/replacements');
+            } else {
+                $this->redirect('/');
+            }
+            return;
+        }
+        
+        $this->view('auth/login_admin_portal', array(
+            'csrf' => Csrf::token(),
+        ));
     }
 
     /**
@@ -46,14 +117,16 @@ final class AuthController extends Controller
      */
     public function login()
     {
+        $redirectUrl = '/login';
+        
         if (!Csrf::verify(isset($_POST['_csrf']) ? $_POST['_csrf'] : null)) {
             Flash::set('error', 'CSRF tidak valid.');
-            $this->redirect('/login');
+            $this->redirect($redirectUrl);
         }
 
         if (!$this->pdo) {
             Flash::set('error', 'Database belum dikonfigurasi.');
-            $this->redirect('/login');
+            $this->redirect($redirectUrl);
         }
 
         $username = isset($_POST['username']) ? trim((string)$_POST['username']) : '';
@@ -61,7 +134,7 @@ final class AuthController extends Controller
 
         if ($username === '' || $password === '') {
             Flash::set('error', 'Username dan password wajib diisi.');
-            $this->redirect('/login');
+            $this->redirect($redirectUrl);
         }
 
         try {
@@ -90,12 +163,12 @@ final class AuthController extends Controller
             }
 
             Flash::set('error', $msg);
-            $this->redirect('/login');
+            $this->redirect($redirectUrl);
         }
 
         if (!$ok) {
             Flash::set('error', 'Login gagal. Cek username/password.');
-            $this->redirect('/login');
+            $this->redirect($redirectUrl);
         }
 
         // Redirect berdasarkan role
@@ -103,6 +176,9 @@ final class AuthController extends Controller
         if ($role === 'admin') {
             Flash::set('success', 'Selamat datang, Admin!');
             $this->redirect('/admin');
+        } elseif ($role === 'coordinator') {
+            Flash::set('success', 'Selamat datang, Koordinator!');
+            $this->redirect('/coordinator/replacements');
         } else {
             Flash::set('success', 'Berhasil login.');
             $this->redirect('/');
@@ -110,26 +186,176 @@ final class AuthController extends Controller
     }
 
     /**
+     * Handle Warga login (only allow warga/backup role)
+     */
+    public function loginWarga()
+    {
+        $redirectUrl = '/warga';
+        
+        if (!Csrf::verify(isset($_POST['_csrf']) ? $_POST['_csrf'] : null)) {
+            Flash::set('error', 'CSRF tidak valid.');
+            $this->redirect($redirectUrl);
+        }
+
+        if (!$this->pdo) {
+            Flash::set('error', 'Database belum dikonfigurasi.');
+            $this->redirect($redirectUrl);
+        }
+
+        $username = isset($_POST['username']) ? trim((string)$_POST['username']) : '';
+        $password = isset($_POST['password']) ? (string)$_POST['password'] : '';
+
+        if ($username === '' || $password === '') {
+            Flash::set('error', 'Username dan password wajib diisi.');
+            $this->redirect($redirectUrl);
+        }
+
+        try {
+            $ok = Auth::attemptLogin(new UserModel($this->pdo), $username, $password, null);
+        } catch (\Exception $e) {
+            error_log('Login DB error: ' . $e->getMessage());
+            Flash::set('error', 'Database error. Coba lagi nanti.');
+            $this->redirect($redirectUrl);
+        }
+
+        if (!$ok) {
+            Flash::set('error', 'Login gagal. Cek username/password.');
+            $this->redirect($redirectUrl);
+        }
+
+        // Check if role is warga or backup
+        $role = Auth::role();
+        if ($role !== 'warga' && $role !== 'backup') {
+            Auth::logout();
+            Flash::set('error', 'Akun Anda bukan akun Warga. Silakan gunakan portal yang sesuai.');
+            $this->redirect($redirectUrl);
+        }
+
+        Flash::set('success', 'Selamat datang, Warga!');
+        $this->redirect('/');
+    }
+
+    /**
+     * Handle Coordinator login (only allow coordinator role)
+     */
+    public function loginCoordinator()
+    {
+        $redirectUrl = '/coordinator';
+        
+        if (!Csrf::verify(isset($_POST['_csrf']) ? $_POST['_csrf'] : null)) {
+            Flash::set('error', 'CSRF tidak valid.');
+            $this->redirect($redirectUrl);
+        }
+
+        if (!$this->pdo) {
+            Flash::set('error', 'Database belum dikonfigurasi.');
+            $this->redirect($redirectUrl);
+        }
+
+        $username = isset($_POST['username']) ? trim((string)$_POST['username']) : '';
+        $password = isset($_POST['password']) ? (string)$_POST['password'] : '';
+
+        if ($username === '' || $password === '') {
+            Flash::set('error', 'Username dan password wajib diisi.');
+            $this->redirect($redirectUrl);
+        }
+
+        try {
+            $ok = Auth::attemptLogin(new UserModel($this->pdo), $username, $password, null);
+        } catch (\Exception $e) {
+            error_log('Login DB error: ' . $e->getMessage());
+            Flash::set('error', 'Database error. Coba lagi nanti.');
+            $this->redirect($redirectUrl);
+        }
+
+        if (!$ok) {
+            Flash::set('error', 'Login gagal. Cek username/password.');
+            $this->redirect($redirectUrl);
+        }
+
+        // Check if role is coordinator
+        $role = Auth::role();
+        if ($role !== 'coordinator') {
+            Auth::logout();
+            Flash::set('error', 'Akun Anda bukan akun Koordinator. Silakan gunakan portal yang sesuai.');
+            $this->redirect($redirectUrl);
+        }
+
+        Flash::set('success', 'Selamat datang, Koordinator!');
+        $this->redirect('/coordinator/replacements');
+    }
+
+    /**
+     * Handle Admin login (only allow admin role)
+     */
+    public function loginAdminPortal()
+    {
+        $redirectUrl = '/coordinator/admin';
+        
+        if (!Csrf::verify(isset($_POST['_csrf']) ? $_POST['_csrf'] : null)) {
+            Flash::set('error', 'CSRF tidak valid.');
+            $this->redirect($redirectUrl);
+        }
+
+        if (!$this->pdo) {
+            Flash::set('error', 'Database belum dikonfigurasi.');
+            $this->redirect($redirectUrl);
+        }
+
+        $username = isset($_POST['username']) ? trim((string)$_POST['username']) : '';
+        $password = isset($_POST['password']) ? (string)$_POST['password'] : '';
+
+        if ($username === '' || $password === '') {
+            Flash::set('error', 'Username dan password wajib diisi.');
+            $this->redirect($redirectUrl);
+        }
+
+        try {
+            $ok = Auth::attemptLogin(new UserModel($this->pdo), $username, $password, null);
+        } catch (\Exception $e) {
+            error_log('Login DB error: ' . $e->getMessage());
+            Flash::set('error', 'Database error. Coba lagi nanti.');
+            $this->redirect($redirectUrl);
+        }
+
+        if (!$ok) {
+            Flash::set('error', 'Login gagal. Cek username/password.');
+            $this->redirect($redirectUrl);
+        }
+
+        // Check if role is admin
+        $role = Auth::role();
+        if ($role !== 'admin') {
+            Auth::logout();
+            Flash::set('error', 'Akun Anda bukan akun Admin. Silakan gunakan portal yang sesuai.');
+            $this->redirect($redirectUrl);
+        }
+
+        Flash::set('success', 'Selamat datang, Administrator!');
+        $this->redirect('/admin');
+    }
+
+    /**
      * Legacy: redirect old routes to unified login
      */
     public function showUserLogin()
     {
-        $this->redirect('/login');
+        $this->redirect('/warga');
     }
 
     public function showAdminLogin()
     {
-        $this->redirect('/login');
+        $this->redirect('/coordinator/admin');
     }
 
     public function loginUser()
     {
-        $this->login();
+        $this->loginWarga();
     }
 
     public function loginAdmin()
     {
-        $this->login();
+        $this->loginAdminPortal();
     }
 
     public function logout()

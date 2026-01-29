@@ -77,6 +77,18 @@ $router->get('/', function () use ($home) { $home->index(); });
 $router->get('/login', function () use ($auth) { $auth->showLogin(); });
 $router->post('/login', function () use ($auth) { $auth->login(); });
 
+// Portal Warga login
+$router->get('/warga', function () use ($auth) { $auth->showWargaLogin(); });
+$router->post('/warga/login', function () use ($auth) { $auth->loginWarga(); });
+
+// Portal Koordinator login
+$router->get('/coordinator', function () use ($auth) { $auth->showCoordinatorLogin(); });
+$router->post('/coordinator/login', function () use ($auth) { $auth->loginCoordinator(); });
+
+// Portal Admin login
+$router->get('/coordinator/admin', function () use ($auth) { $auth->showAdminPortalLogin(); });
+$router->post('/coordinator/admin/login', function () use ($auth) { $auth->loginAdminPortal(); });
+
 // Legacy routes -> redirect to unified login
 $router->get('/admin/login', function () use ($auth) { $auth->showLogin(); });
 $router->post('/admin/login', function () use ($auth) { $auth->login(); });
