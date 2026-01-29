@@ -56,15 +56,26 @@ $csrf = isset($csrf) ? $csrf : '';
           <div class="form-check">
             <input class="form-check-input" type="radio" name="user_role" id="role_backup" value="backup">
             <label class="form-check-label" for="role_backup">
-              <i class="bi bi-person-plus"></i> Backup/Pengganti
+              <i class="bi bi-person-plus"></i> Khusus Backup
             </label>
           </div>
         </div>
         <small class="text-muted d-block mt-1">
           <strong>Warga:</strong> Warga biasa yang ikut jadwal ronda. <br>
           <strong>Koordinator:</strong> Dapat mengatur jadwal ronda dan juga ikut dalam jadwal ronda. <br>
-          <strong>Backup:</strong> Pengganti ronda yang dapat dipanggil saat ada warga berhalangan.
+          <strong>Khusus Backup:</strong> Hanya sebagai pengganti ronda (tidak ikut jadwal normal).
         </small>
+      </div>
+
+      <!-- Backup Availability (for Warga & Koordinator) -->
+      <div class="col-12" id="backup_available_section">
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" role="switch" id="is_backup_available" name="is_backup_available" value="1">
+          <label class="form-check-label" for="is_backup_available">
+            <i class="bi bi-person-plus text-warning"></i> Juga tersedia sebagai Backup/Pengganti
+          </label>
+        </div>
+        <small class="text-muted">Centang jika warga ini juga bersedia menjadi pengganti ronda warga lain yang berhalangan.</small>
       </div>
 
       <div class="col-12">
