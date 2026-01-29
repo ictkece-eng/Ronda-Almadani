@@ -54,6 +54,16 @@ final class Auth
         unset($_SESSION['user']);
     }
 
+    public static function requireLogin()
+    {
+        if (!self::check()) {
+            http_response_code(302);
+            $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
+            header('Location: ' . $base . '/login');
+            exit;
+        }
+    }
+
     public static function requireRole($role)
     {
         if (!self::check() || self::role() !== $role) {
