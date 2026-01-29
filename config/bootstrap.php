@@ -64,7 +64,7 @@ require_once __DIR__ . '/../app/core/DbSessionHandler.php';
 // ---- Session hardening / stability ----
 $sessionName = \App\Core\Env::get('SESSION_NAME', 'RONDA_SESSION');
 $sessionDriver = strtolower(trim(\App\Core\Env::get('SESSION_DRIVER', 'file')));
-$sessionTtl = (int)\App\Core\Env::get('SESSION_TTL', '1440');
+$sessionTtl = (int)\App\Core\Env::get('SESSION_TTL', '7200'); // Default 2 hours
 
 ini_set('session.use_only_cookies', '1');
 ini_set('session.use_strict_mode', '1');
