@@ -12,7 +12,7 @@ export default async function handler(req, res) {
       user: process.env.DB_USER,
       password: process.env.DB_PASS,
       database: process.env.DB_NAME,
-      ssl: { ca: process.env.DB_SSL_CA_PEM }
+      ssl: process.env.DB_SSL === 'true' ? { ca: Buffer.from(process.env.DB_CA, 'base64').toString('utf-8') } : undefined
     });
     const [exist] = await connection.execute('SELECT id FROM users WHERE username=?', [username]);
     if (exist.length > 0) return res.status(400).json({ error: 'Username sudah terdaftar' });
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
       user: process.env.DB_USER,
       password: process.env.DB_PASS,
       database: process.env.DB_NAME,
-      ssl: { ca: process.env.DB_SSL_CA_PEM }
+      ssl: process.env.DB_SSL === 'true' ? { ca: Buffer.from(process.env.DB_CA, 'base64').toString('utf-8') } : undefined
     });
     const [rows] = await connection.execute('SELECT * FROM users WHERE username=?', [username]);
     await connection.end();
