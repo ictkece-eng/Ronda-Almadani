@@ -24,7 +24,7 @@ final class UserModel
 
     public function findById($id)
     {
-        $stmt = $this->pdo->prepare('SELECT id, username, name, blok, phone, role, password_hash FROM users WHERE id = :id LIMIT 1');
+        $stmt = $this->pdo->prepare('SELECT id, username, name, blok, phone, role, password_hash, is_backup_available FROM users WHERE id = :id LIMIT 1');
         $stmt->execute(array('id' => (int)$id));
         $row = $stmt->fetch();
         return $row ? $row : null;
@@ -70,7 +70,7 @@ final class UserModel
         $total = (int)$countStmt->fetchColumn();
         
         // Get paginated data
-        $sql = "SELECT id, username, name, blok, phone, role, created_at FROM users " . $whereClause . " ORDER BY blok ASC, name ASC LIMIT :limit OFFSET :offset";
+        $sql = "SELECT id, username, name, blok, phone, role, is_backup_available, created_at FROM users " . $whereClause . " ORDER BY blok ASC, name ASC LIMIT :limit OFFSET :offset";
         $stmt = $this->pdo->prepare($sql);
         foreach ($params as $key => $val) {
             $stmt->bindValue(':' . $key, $val, \PDO::PARAM_STR);
@@ -100,10 +100,10 @@ final class UserModel
         return $rows ? $rows : array();
     }
 
-    public function create($username, $name, $blok, $phone, $role, $password)
+    public function create($username, $name, $blok, $phone, $role, $password, $isBackupAvailable = false)
     {
         $hash = password_hash($password, PASSWORD_BCRYPT);
-        $stmt = $this->pdo->prepare('INSERT INTO users (username, name, blok, phone, role, password_hash) VALUES (:u, :n, :b, :p, :r, :h)');
+        $stmt = $this->pdo->prepare('INSERT INTO users (username, name, blok, phone, role, password_hash, is_backup_available) VALUES (:u, :n, :b, :p, :r, :h, :ba)');
         $stmt->execute(array(
             'u' => (string)$username,
             'n' => (string)$name,
@@ -111,6 +111,7 @@ final class UserModel
             'p' => $phone ? (string)$phone : null,
             'r' => (string)$role,
             'h' => $hash,
+            'ba' => $isBackupAvailable ? 1 : 0,
         ));
         return $this->pdo->lastInsertId();
     }
@@ -157,17 +158,18 @@ final class UserModel
     }
 
     /**
-     * Update with role - name, blok, phone, and role
+     * Update with role - name, blok, phone, role, and is_backup_available
      */
-    public function updateWithRole($id, $name, $blok, $phone, $role)
+    public function updateWithRole($id, $name, $blok, $phone, $role, $isBackupAvailable = false)
     {
-        $stmt = $this->pdo->prepare('UPDATE users SET name = :n, blok = :b, phone = :p, role = :r WHERE id = :id');
+        $stmt = $this->pdo->prepare('UPDATE users SET name = :n, blok = :b, phone = :p, role = :r, is_backup_available = :ba WHERE id = :id');
         $stmt->execute(array(
             'id' => (int)$id,
             'n' => (string)$name,
             'b' => $blok ? (string)$blok : null,
             'p' => $phone ? (string)$phone : null,
             'r' => (string)$role,
+            'ba' => $isBackupAvailable ? 1 : 0,
         ));
     }
 
@@ -184,6 +186,17 @@ final class UserModel
     public function allCoordinators()
     {
         $stmt = $this->pdo->query("SELECT id, username, name, blok, phone, role FROM users WHERE role = 'coordinator' ORDER BY name ASC");
+        $rows = $stmt->fetchAll();
+        return $rows ? $rows : array();
+    }
+
+    /**
+     * Get all available backups (role='backup' OR is_backup_available=1)
+     * @return array
+     */
+    public function allAvailableBackups()
+    {
+        $stmt = $this->pdo->query("SELECT id, username, name, blok, phone, role, is_backup_available FROM users WHERE role = 'backup' OR is_backup_available = 1 ORDER BY name ASC");
         $rows = $stmt->fetchAll();
         return $rows ? $rows : array();
     }
