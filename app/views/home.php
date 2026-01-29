@@ -363,7 +363,7 @@ $showAllNames = (!$isLoggedIn || $isAdmin || $isCoordinator);
                                 <?php endif; ?>
                                 <?php if ($isRegularUser): ?>
                                 <td>
-                                    <?php if ($isMySchedule && !$isPast): ?>
+                                    <?php if ($isMySchedule): ?>
                                     <a href="<?php echo htmlspecialchars($baseUrl); ?>/replacements/create?schedule_id=<?php echo (int)$s['id']; ?>" 
                                        class="btn btn-sm btn-outline-warning" title="Minta Pengganti">
                                         <i class="bi bi-arrow-repeat"></i>
