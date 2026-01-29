@@ -42,7 +42,7 @@ final class DbSessionHandler implements SessionHandlerInterface
         return true;
     }
 
-    public function read($id): string|false
+    public function read($id): string
     {
         $stmt = $this->pdo->prepare('SELECT data FROM sessions WHERE id = :id AND updated_at >= :cutoff LIMIT 1');
         $cutoff = date('Y-m-d H:i:s', time() - $this->ttl);
