@@ -1,8 +1,14 @@
 <?php
-$title = 'Request Pengganti Saya';
+$title = 'Jadwal & Pengganti Saya';
 $requests = isset($requests) ? $requests : array();
+$schedules = isset($schedules) ? $schedules : array();
+$month = isset($month) ? $month : date('Y-m');
 $csrf = isset($csrf) ? $csrf : '';
 $baseUrl = isset($baseUrl) ? $baseUrl : '';
+
+// Month navigation
+$prevMonth = date('Y-m', strtotime($month . '-01 -1 month'));
+$nextMonth = date('Y-m', strtotime($month . '-01 +1 month'));
 
 // Indonesian month names
 $bulan = array(
@@ -10,6 +16,10 @@ $bulan = array(
     5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
     9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
 );
+
+$monthNum = (int)date('n', strtotime($month . '-01'));
+$year = date('Y', strtotime($month . '-01'));
+$monthNameId = $bulan[$monthNum] . ' ' . $year;
 
 $hariNames = array('Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu');
 
@@ -28,7 +38,54 @@ function formatDateIdRepl($date, $bulan, $hariNames) {
     $dayName = $hariNames[(int)date('w', $ts)];
     return $dayName . ', ' . $day . ' ' . $bulan[$month] . ' ' . $year;
 }
+
+// Build lookup for pending requests by schedule_id
+$pendingByScheduleId = array();
+foreach ($requests as $r) {
+    if ($r['status'] === 'pending' && isset($r['schedule_id'])) {
+        $pendingByScheduleId[(int)$r['schedule_id']] = $r;
+    }
+}
 ?>
+
+<style>
+.table-jadwal-mini {
+    font-size: 0.85rem;
+}
+.table-jadwal-mini thead th {
+    background: linear-gradient(135deg, #c9a227 0%, #daa520 100%) !important;
+    color: #000 !important;
+    font-weight: bold;
+    border: 1px solid #8b6914 !important;
+    padding: 6px 10px;
+}
+.table-jadwal-mini tbody td {
+    border: 1px solid #ddd !important;
+    padding: 5px 10px;
+    vertical-align: middle;
+}
+.table-jadwal-mini tbody tr.row-sunday td {
+    background-color: #ffebee !important;
+    color: #c62828;
+}
+.table-jadwal-mini tbody tr.row-saturday td {
+    background-color: #e3f2fd !important;
+    color: #1565c0;
+}
+.table-jadwal-mini tbody tr.row-today td {
+    background-color: #fff3cd !important;
+    color: #856404;
+}
+.periode-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #c9a227 0%, #daa520 100%);
+    color: #000;
+    font-weight: bold;
+    padding: 5px 15px;
+    border-radius: 4px;
+    border: 2px solid #8b6914;
+}
+</style>
 
 <div class="row g-3">
   <div class="col-12">
@@ -36,8 +93,8 @@ function formatDateIdRepl($date, $bulan, $hariNames) {
       <div class="card-body">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
           <div>
-            <h1 class="h4 mb-1"><i class="bi bi-arrow-repeat"></i> Request Pengganti</h1>
-            <div class="text-muted">Riwayat permintaan pengganti ronda Anda</div>
+            <h1 class="h4 mb-1"><i class="bi bi-arrow-repeat"></i> Jadwal & Pengganti</h1>
+            <div class="text-muted">Jadwal ronda dan request pengganti Anda</div>
           </div>
           <a href="<?php echo htmlspecialchars($baseUrl); ?>/" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left"></i> Kembali
@@ -47,28 +104,117 @@ function formatDateIdRepl($date, $bulan, $hariNames) {
     </div>
   </div>
 
-  <!-- Info Box -->
+  <!-- Jadwal Ronda Saya -->
   <div class="col-12">
-    <div class="alert alert-info mb-0">
-      <i class="bi bi-info-circle me-2"></i>
-      <strong>Cara mengajukan pengganti:</strong> Buka <a href="<?php echo htmlspecialchars($baseUrl); ?>/" class="alert-link">halaman Beranda</a>, 
-      lihat jadwal ronda Anda, lalu klik tombol <span class="badge bg-warning text-dark"><i class="bi bi-arrow-repeat"></i> Ganti</span> 
-      pada tanggal yang ingin digantikan.
+    <div class="card card-soft">
+      <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <h5 class="mb-0"><i class="bi bi-calendar-week text-primary"></i> Jadwal Ronda Saya</h5>
+          <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-sm btn-outline-secondary" href="?month=<?php echo $prevMonth; ?>">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+            <span class="periode-badge"><?php echo htmlspecialchars($monthNameId); ?></span>
+            <a class="btn btn-sm btn-outline-secondary" href="?month=<?php echo $nextMonth; ?>">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </div>
+        </div>
+
+        <?php if (count($schedules) === 0): ?>
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-calendar-x" style="font-size: 2rem;"></i><br>
+            Tidak ada jadwal ronda untuk Anda di bulan ini.
+          </div>
+        <?php else: ?>
+          <div class="table-responsive">
+            <table class="table table-jadwal-mini table-bordered mb-0">
+              <thead>
+                <tr>
+                  <th style="width: 200px">Hari, Tanggal</th>
+                  <th>Nama</th>
+                  <th style="width: 60px">Blok</th>
+                  <th class="hide-mobile" style="width: 120px">No HP</th>
+                  <th style="width: 100px">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php foreach ($schedules as $s): 
+                  $date = $s['schedule_date'];
+                  $dayNum = (int)date('w', strtotime($date));
+                  $isToday = ($date === date('Y-m-d'));
+                  $isPast = ($date < date('Y-m-d'));
+                  $isSunday = ($dayNum === 0);
+                  $isSaturday = ($dayNum === 6);
+                  
+                  $rowClass = '';
+                  if ($isToday) {
+                    $rowClass = 'row-today';
+                  } elseif ($isSunday) {
+                    $rowClass = 'row-sunday';
+                  } elseif ($isSaturday) {
+                    $rowClass = 'row-saturday';
+                  }
+                  
+                  $sName = isset($s['user_name']) && $s['user_name'] ? $s['user_name'] : (isset($s['username']) ? $s['username'] : '-');
+                  $sBlok = isset($s['blok']) ? $s['blok'] : '-';
+                  $sPhone = isset($s['phone']) ? $s['phone'] : '-';
+                  $scheduleId = (int)$s['id'];
+                  
+                  // Check if already has pending request
+                  $hasPendingRequest = isset($pendingByScheduleId[$scheduleId]);
+                ?>
+                <tr class="<?php echo $rowClass; ?>">
+                  <td>
+                    <?php echo formatDateIdRepl($date, $bulan, $hariNames); ?>
+                    <?php if ($isToday): ?>
+                      <span class="badge bg-success">Hari Ini</span>
+                    <?php elseif ($isSunday): ?>
+                      <span class="badge bg-danger">Minggu</span>
+                    <?php elseif ($isSaturday): ?>
+                      <span class="badge bg-primary">Sabtu</span>
+                    <?php endif; ?>
+                  </td>
+                  <td class="fw-semibold"><?php echo htmlspecialchars($sName); ?></td>
+                  <td><?php echo htmlspecialchars($sBlok); ?></td>
+                  <td class="hide-mobile"><?php echo htmlspecialchars($sPhone); ?></td>
+                  <td>
+                    <?php if ($hasPendingRequest): ?>
+                      <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> Pending</span>
+                    <?php elseif ($isPast): ?>
+                      <button class="btn btn-sm btn-outline-secondary" disabled title="Tanggal sudah lewat">
+                        <i class="bi bi-arrow-repeat"></i> Ganti
+                      </button>
+                    <?php else: ?>
+                      <a href="<?php echo htmlspecialchars($baseUrl); ?>/replacements/create?schedule_id=<?php echo $scheduleId; ?>" 
+                         class="btn btn-sm btn-outline-warning" title="Minta Pengganti">
+                        <i class="bi bi-arrow-repeat"></i> Ganti
+                      </a>
+                    <?php endif; ?>
+                  </td>
+                </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-muted small mt-2">
+            Total: <?php echo count($schedules); ?> hari tugas bulan ini
+          </div>
+        <?php endif; ?>
+      </div>
     </div>
   </div>
 
+  <!-- Riwayat Request Pengganti -->
   <div class="col-12">
     <div class="card card-soft">
-      <div class="card-body p-0">
+      <div class="card-body">
+        <h5 class="mb-3"><i class="bi bi-clock-history text-secondary"></i> Riwayat Request Pengganti</h5>
+        
         <?php if (count($requests) === 0): ?>
-          <div class="text-center py-5">
-            <div class="mb-3"><i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i></div>
-            <div class="text-muted">Belum ada request pengganti.</div>
-            <div class="small text-muted mt-2">
-              <a href="<?php echo htmlspecialchars($baseUrl); ?>/" class="btn btn-primary btn-sm">
-                <i class="bi bi-calendar-week"></i> Lihat Jadwal Saya
-              </a>
-            </div>
+          <div class="text-center py-4 text-muted">
+            <i class="bi bi-inbox" style="font-size: 2rem;"></i><br>
+            Belum ada riwayat request pengganti.
           </div>
         <?php else: ?>
           <div class="table-responsive">
