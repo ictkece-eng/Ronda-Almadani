@@ -130,13 +130,25 @@ $router->post('/coordinator/requests/reject', function () use ($adminRequests) {
 $router->get('/requests', function () use ($requests) { $requests->index(); });
 $router->get('/requests/create', function () use ($requests) { $requests->create(); });
 $router->post('/requests/store', function () use ($requests) { $requests->store(); });
-$router->post('/requests/delete', function () use ($requests) { $requests->delete(); });
+$router->post('/requests/delete', function () use ($auth, $requests) {
+    if (\App\Core\Auth::role() === 'admin') {
+        $requests->delete();
+    } else {
+        http_response_code(403); echo 'Forbidden';
+    }
+});
 
 // User replacement request routes (minta pengganti)
 $router->get('/replacements', function () use ($replacements) { $replacements->index(); });
 $router->get('/replacements/create', function () use ($replacements) { $replacements->createForm(); });
 $router->post('/replacements/create', function () use ($replacements) { $replacements->create(); });
+
 $router->post('/replacements/cancel', function () use ($replacements) { $replacements->cancel(); });
+
+// Admin replacements management
+$adminReplacements = new \App\Controllers\AdminReplacementController($pdo);
+$router->get('/admin/replacements', function () use ($adminReplacements) { $adminReplacements->index(); });
+$router->post('/admin/replacements/delete', function () use ($adminReplacements) { $adminReplacements->delete(); });
 
 // Coordinator replacement management routes
 $router->get('/coordinator/replacements', function () use ($coordReplacements) { $coordReplacements->index(); });
