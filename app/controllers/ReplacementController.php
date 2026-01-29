@@ -24,7 +24,7 @@ final class ReplacementController extends Controller
     }
 
     /**
-     * Show user's replacement requests history
+     * Show user's replacement requests history and schedules
      */
     public function index()
     {
@@ -32,9 +32,18 @@ final class ReplacementController extends Controller
         $user = Auth::user();
 
         $requests = array();
+        $schedules = array();
+        $month = isset($_GET['month']) ? $_GET['month'] : date('Y-m');
+        
+        // Validate month format
+        if (!preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $month = date('Y-m');
+        }
+
         if ($this->pdo) {
             try {
                 $requests = (new ReplacementRequestModel($this->pdo))->findByRequesterId($user['id']);
+                $schedules = (new ScheduleModel($this->pdo))->findByUserId($user['id'], $month);
             } catch (\Exception $e) {
                 error_log('Replacement requests error: ' . $e->getMessage());
             }
@@ -42,6 +51,8 @@ final class ReplacementController extends Controller
 
         $this->view('replacements/index', array(
             'requests' => $requests,
+            'schedules' => $schedules,
+            'month' => $month,
             'csrf' => Csrf::token(),
         ));
     }
