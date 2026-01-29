@@ -82,6 +82,16 @@ final class Database
             if ($sslVerifyConst !== null) {
                 $options[$sslVerifyConst] = $sslVerify ? true : false;
             }
+
+            // Force SSL by setting key/cert to null (triggers SSL negotiation)
+            $sslKeyConst = defined('Pdo\Mysql::ATTR_SSL_KEY') ? \Pdo\Mysql::ATTR_SSL_KEY : (defined('PDO::MYSQL_ATTR_SSL_KEY') ? PDO::MYSQL_ATTR_SSL_KEY : null);
+            if ($sslKeyConst !== null) {
+                $options[$sslKeyConst] = null;
+            }
+            $sslCertConst = defined('Pdo\Mysql::ATTR_SSL_CERT') ? \Pdo\Mysql::ATTR_SSL_CERT : (defined('PDO::MYSQL_ATTR_SSL_CERT') ? PDO::MYSQL_ATTR_SSL_CERT : null);
+            if ($sslCertConst !== null) {
+                $options[$sslCertConst] = null;
+            }
         }
 
         self::$pdo = new PDO($dsn, $user, $pass, $options);
