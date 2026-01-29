@@ -107,6 +107,8 @@ $startNum = ($currentPage - 1) * $perPage;
               <td>
                 <?php if ($role === 'coordinator'): ?>
                   <span class="badge bg-success"><i class="bi bi-person-badge"></i><span class="d-none d-sm-inline"> Koordinator</span></span>
+                <?php elseif ($role === 'backup'): ?>
+                  <span class="badge bg-warning text-dark"><i class="bi bi-person-plus"></i><span class="d-none d-sm-inline"> Backup</span></span>
                 <?php else: ?>
                   <span class="badge bg-primary"><i class="bi bi-person"></i><span class="d-none d-sm-inline"> Warga</span></span>
                 <?php endif; ?>
