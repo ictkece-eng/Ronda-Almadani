@@ -18,6 +18,7 @@ require_once __DIR__ . '/../app/models/UserModel.php';
 require_once __DIR__ . '/../app/models/ScheduleModel.php';
 require_once __DIR__ . '/../app/models/CoordinatorModel.php';
 require_once __DIR__ . '/../app/models/ScheduleRequestModel.php';
+require_once __DIR__ . '/../app/models/ReplacementRequestModel.php';
 
 require_once __DIR__ . '/../app/controllers/HomeController.php';
 require_once __DIR__ . '/../app/controllers/AuthController.php';
@@ -27,6 +28,8 @@ require_once __DIR__ . '/../app/controllers/AdminCoordinatorController.php';
 require_once __DIR__ . '/../app/controllers/AdminUserController.php';
 require_once __DIR__ . '/../app/controllers/AdminRequestController.php';
 require_once __DIR__ . '/../app/controllers/RequestController.php';
+require_once __DIR__ . '/../app/controllers/ReplacementController.php';
+require_once __DIR__ . '/../app/controllers/CoordinatorReplacementController.php';
 
 use App\Core\Database;
 use App\Core\Router;
@@ -38,6 +41,8 @@ use App\Controllers\AdminCoordinatorController;
 use App\Controllers\AdminUserController;
 use App\Controllers\AdminRequestController;
 use App\Controllers\RequestController;
+use App\Controllers\ReplacementController;
+use App\Controllers\CoordinatorReplacementController;
 
 $pdo = null;
 $pdoError = '';
@@ -63,6 +68,8 @@ $adminCoordinators = new AdminCoordinatorController($pdo);
 $adminUsers = new AdminUserController($pdo);
 $adminRequests = new AdminRequestController($pdo, $config);
 $requests = new RequestController($pdo, $config);
+$replacements = new ReplacementController($pdo);
+$coordReplacements = new CoordinatorReplacementController($pdo);
 
 $router->get('/', function () use ($home) { $home->index(); });
 
@@ -112,6 +119,18 @@ $router->get('/requests', function () use ($requests) { $requests->index(); });
 $router->get('/requests/create', function () use ($requests) { $requests->create(); });
 $router->post('/requests/store', function () use ($requests) { $requests->store(); });
 $router->post('/requests/delete', function () use ($requests) { $requests->delete(); });
+
+// User replacement request routes (minta pengganti)
+$router->get('/replacements', function () use ($replacements) { $replacements->index(); });
+$router->get('/replacements/create', function () use ($replacements) { $replacements->createForm(); });
+$router->post('/replacements/create', function () use ($replacements) { $replacements->create(); });
+$router->post('/replacements/cancel', function () use ($replacements) { $replacements->cancel(); });
+
+// Coordinator replacement management routes
+$router->get('/coordinator/replacements', function () use ($coordReplacements) { $coordReplacements->index(); });
+$router->get('/coordinator/replacements/approve', function () use ($coordReplacements) { $coordReplacements->approveForm(); });
+$router->post('/coordinator/replacements/approve', function () use ($coordReplacements) { $coordReplacements->approve(); });
+$router->post('/coordinator/replacements/reject', function () use ($coordReplacements) { $coordReplacements->reject(); });
 
 $router->get('/logout', function () use ($auth) { $auth->logout(); });
 
