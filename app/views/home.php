@@ -223,11 +223,14 @@ $showAllNames = (!$isLoggedIn || $isAdmin || $isCoordinator);
 .text-highlight { background-color: #ffeb3b; padding: 0 3px; }
 </style>
 
-<?php if ($dbError): ?>
-<div class="alert alert-warning mb-3">
-    <div class="fw-semibold"><i class="bi bi-exclamation-triangle"></i> Catatan Database</div>
-    <div class="small"><?php echo htmlspecialchars($dbError); ?></div>
-</div>
+<?php if ($dbError && $dbError !== ''): ?>
+    <div class="alert alert-danger mb-3">
+        <div class="fw-semibold"><i class="bi bi-exclamation-triangle"></i> Catatan Database</div>
+        <div class="small">
+            <?php echo nl2br(htmlspecialchars($dbError)); ?>
+        </div>
+        <div class="small text-muted">Silakan cek konfigurasi database & file CA. Jika error detail di atas menyebutkan file tidak ditemukan, pastikan file <code>config/certs/tidb-ca.pem</code> sudah ter-deploy di Vercel.</div>
+    </div>
 <?php endif; ?>
 
 <!-- Header -->
