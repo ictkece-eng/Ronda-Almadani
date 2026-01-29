@@ -565,6 +565,10 @@ $role = Auth::role();
             <i class="bi bi-clipboard-check"></i>
             <span>Approve</span>
           </a>
+          <a class="bottom-nav-item" href="<?php echo htmlspecialchars($baseUrl); ?>/coordinator/replacements">
+            <i class="bi bi-arrow-repeat"></i>
+            <span>Pengganti</span>
+          </a>
         <?php endif; ?>
         <?php if ($role === 'admin'): ?>
           <a class="bottom-nav-item" href="<?php echo htmlspecialchars($baseUrl); ?>/admin">
@@ -576,6 +580,12 @@ $role = Auth::role();
           <a class="bottom-nav-item" href="<?php echo htmlspecialchars($baseUrl); ?>/requests">
             <i class="bi bi-calendar-plus"></i>
             <span>Request</span>
+          </a>
+        <?php endif; ?>
+        <?php if ($role === 'user' || $role === 'backup'): ?>
+          <a class="bottom-nav-item" href="<?php echo htmlspecialchars($baseUrl); ?>/replacements">
+            <i class="bi bi-arrow-repeat"></i>
+            <span>Pengganti</span>
           </a>
         <?php endif; ?>
         <a class="bottom-nav-item" href="<?php echo htmlspecialchars($baseUrl); ?>/logout">
