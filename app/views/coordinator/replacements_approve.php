@@ -78,20 +78,24 @@ $reason = isset($request['reason']) ? $request['reason'] : '-';
             <?php if (count($backups) === 0): ?>
               <div class="alert alert-warning mb-0">
                 <i class="bi bi-exclamation-triangle"></i> Tidak ada warga backup tersedia. 
-                Silakan tambahkan warga dengan role "Backup" terlebih dahulu.
+                Silakan tambahkan warga dengan role "Backup" atau centang "Juga tersedia sebagai Backup" di data warga.
               </div>
             <?php else: ?>
               <select class="form-select" id="backup_id" name="backup_id" required>
                 <option value="">-- Pilih Pengganti --</option>
-                <?php foreach ($backups as $b): ?>
+                <?php foreach ($backups as $b): 
+                  $typeLabel = ($b['role'] === 'backup') ? '[Khusus Backup]' : '[Warga]';
+                ?>
                   <option value="<?php echo (int)$b['id']; ?>">
-                    <?php echo htmlspecialchars($b['name']); ?> 
+                    <?php echo htmlspecialchars($typeLabel . ' ' . $b['name']); ?> 
                     (Blok <?php echo htmlspecialchars($b['blok'] ? $b['blok'] : '-'); ?>)
                     <?php if ($b['phone']): ?> - <?php echo htmlspecialchars($b['phone']); ?><?php endif; ?>
                   </option>
                 <?php endforeach; ?>
               </select>
-              <div class="form-text">Pilih warga backup yang akan menggantikan jadwal ronda.</div>
+              <div class="form-text">
+                <i class="bi bi-info-circle"></i> [Khusus Backup] = warga yang memang khusus sebagai pengganti. [Warga] = warga biasa yang juga bersedia jadi pengganti.
+              </div>
             <?php endif; ?>
           </div>
 
