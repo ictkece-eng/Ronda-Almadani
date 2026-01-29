@@ -58,6 +58,12 @@ if ($dbHost !== '') {
     }
 }
 
+error_log('DEBUG_ENV DB_HOST=' . getenv('DB_HOST'));
+error_log('DEBUG_ENV DB_NAME=' . getenv('DB_NAME'));
+error_log('DEBUG_ENV DB_USER=' . getenv('DB_USER'));
+error_log('DEBUG_ENV DB_PASS=' . (getenv('DB_PASS') ? '***' : ''));
+error_log('DEBUG_ENV DB_SSL_CA_PATH=' . getenv('DB_SSL_CA_PATH'));
+
 return [
     'app' => [
         'name' => \App\Core\Env::get('APP_NAME', 'Ronda Almadani'),
