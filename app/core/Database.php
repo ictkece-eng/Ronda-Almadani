@@ -72,13 +72,15 @@ final class Database
             }
 
             // Provide CA if available
-            if ($sslCa !== '' && defined('PDO::MYSQL_ATTR_SSL_CA')) {
-                $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+            $sslCaConst = defined('Pdo\Mysql::ATTR_SSL_CA') ? \Pdo\Mysql::ATTR_SSL_CA : (defined('PDO::MYSQL_ATTR_SSL_CA') ? PDO::MYSQL_ATTR_SSL_CA : null);
+            if ($sslCa !== '' && $sslCaConst !== null) {
+                $options[$sslCaConst] = $sslCa;
             }
 
             // Force SSL negotiation; disable verification if no CA / user requested it.
-            if (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')) {
-                $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = $sslVerify ? true : false;
+            $sslVerifyConst = defined('Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT') ? \Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT : (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT') ? PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT : null);
+            if ($sslVerifyConst !== null) {
+                $options[$sslVerifyConst] = $sslVerify ? true : false;
             }
         }
 
