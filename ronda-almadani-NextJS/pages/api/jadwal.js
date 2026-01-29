@@ -8,9 +8,7 @@ export default async function handler(req, res) {
       user: process.env.DB_USER,
       password: process.env.DB_PASS,
       database: process.env.DB_NAME,
-      ssl: {
-        ca: process.env.DB_SSL_CA_PEM
-      }
+      ssl: process.env.DB_SSL === 'true' ? { ca: Buffer.from(process.env.DB_CA, 'base64').toString('utf-8') } : undefined
     });
     // Contoh query, sesuaikan dengan struktur tabel kamu
     const [rows] = await connection.execute(`
