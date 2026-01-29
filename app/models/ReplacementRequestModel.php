@@ -1,17 +1,3 @@
-    /**
-     * Delete a replacement request by ID
-     * @param int $id
-     * @return bool
-     */
-    public function delete($id)
-    {
-        if (!$this->tableExists()) {
-            return false;
-        }
-        $stmt = $this->pdo->prepare('DELETE FROM replacement_requests WHERE id = :id');
-        $stmt->execute(array('id' => (int)$id));
-        return $stmt->rowCount() > 0;
-    }
 <?php
 
 namespace App\Models;
@@ -297,5 +283,20 @@ final class ReplacementRequestModel
             $result[$row['schedule_id']] = $row;
         }
         return $result;
+    }
+
+    /**
+     * Delete a replacement request by ID
+     * @param int $id
+     * @return bool
+     */
+    public function delete($id)
+    {
+        if (!$this->tableExists()) {
+            return false;
+        }
+        $stmt = $this->pdo->prepare('DELETE FROM replacement_requests WHERE id = :id');
+        $stmt->execute(array('id' => (int)$id));
+        return $stmt->rowCount() > 0;
     }
 }
