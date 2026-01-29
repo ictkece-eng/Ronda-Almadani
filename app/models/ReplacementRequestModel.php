@@ -72,6 +72,11 @@ final class ReplacementRequestModel
      */
     public function all($status = null)
     {
+        // Check if table exists first
+        if (!$this->tableExists()) {
+            return array();
+        }
+
         $sql = '
             SELECT r.*, 
                    u.name AS requester_name, u.blok AS requester_blok, u.phone AS requester_phone,
@@ -97,11 +102,29 @@ final class ReplacementRequestModel
     }
 
     /**
+     * Check if replacement_requests table exists
+     * @return bool
+     */
+    private function tableExists()
+    {
+        try {
+            $stmt = $this->pdo->query("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'replacement_requests' LIMIT 1");
+            $row = $stmt ? $stmt->fetch(\PDO::FETCH_ASSOC) : false;
+            return $row ? true : false;
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
+
+    /**
      * Get pending requests count
      * @return int
      */
     public function countPending()
     {
+        if (!$this->tableExists()) {
+            return 0;
+        }
         $stmt = $this->pdo->query("SELECT COUNT(*) FROM replacement_requests WHERE status = 'pending'");
         return (int)$stmt->fetchColumn();
     }
@@ -113,6 +136,9 @@ final class ReplacementRequestModel
      */
     public function findByRequesterId($userId)
     {
+        if (!$this->tableExists()) {
+            return array();
+        }
         $stmt = $this->pdo->prepare('
             SELECT r.*, 
                    b.name AS backup_name, b.blok AS backup_blok,
