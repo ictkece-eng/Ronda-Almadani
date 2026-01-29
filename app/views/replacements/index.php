@@ -47,6 +47,16 @@ function formatDateIdRepl($date, $bulan, $hariNames) {
     </div>
   </div>
 
+  <!-- Info Box -->
+  <div class="col-12">
+    <div class="alert alert-info mb-0">
+      <i class="bi bi-info-circle me-2"></i>
+      <strong>Cara mengajukan pengganti:</strong> Buka <a href="<?php echo htmlspecialchars($baseUrl); ?>/" class="alert-link">halaman Beranda</a>, 
+      lihat jadwal ronda Anda, lalu klik tombol <span class="badge bg-warning text-dark"><i class="bi bi-arrow-repeat"></i> Ganti</span> 
+      pada tanggal yang ingin digantikan.
+    </div>
+  </div>
+
   <div class="col-12">
     <div class="card card-soft">
       <div class="card-body p-0">
@@ -54,7 +64,11 @@ function formatDateIdRepl($date, $bulan, $hariNames) {
           <div class="text-center py-5">
             <div class="mb-3"><i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i></div>
             <div class="text-muted">Belum ada request pengganti.</div>
-            <div class="small text-muted mt-1">Anda bisa minta pengganti dari halaman jadwal jika berhalangan ronda.</div>
+            <div class="small text-muted mt-2">
+              <a href="<?php echo htmlspecialchars($baseUrl); ?>/" class="btn btn-primary btn-sm">
+                <i class="bi bi-calendar-week"></i> Lihat Jadwal Saya
+              </a>
+            </div>
           </div>
         <?php else: ?>
           <div class="table-responsive">
