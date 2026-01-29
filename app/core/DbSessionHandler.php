@@ -33,6 +33,8 @@ final class DbSessionHandler implements SessionHandlerInterface
     }
 
     public function open($savePath, $sessionName)
+    #[\ReturnTypeWillChange]
+    public function open($savePath, $sessionName)
     {
         return true;
     }
@@ -43,6 +45,8 @@ final class DbSessionHandler implements SessionHandlerInterface
     }
 
     public function close()
+    #[\ReturnTypeWillChange]
+    public function close()
     {
         return true;
     }
@@ -53,6 +57,8 @@ final class DbSessionHandler implements SessionHandlerInterface
     }
 
     public function read($id)
+    #[\ReturnTypeWillChange]
+    public function read($id)
     {
         $stmt = $this->pdo->prepare('SELECT data FROM sessions WHERE id = :id AND updated_at >= :cutoff LIMIT 1');
         $cutoff = date('Y-m-d H:i:s', time() - $this->ttl);
@@ -89,14 +95,16 @@ final class DbSessionHandler implements SessionHandlerInterface
         $stmt = $this->pdo->prepare(
             'INSERT INTO sessions (id, data, updated_at) VALUES (:id, :data, CURRENT_TIMESTAMP) '
             . 'ON DUPLICATE KEY UPDATE data = VALUES(data), updated_at = CURRENT_TIMESTAMP'
-        );
-
-        return $stmt->execute([
-            'id' => $id,
-            'data' => $data,
-        ]) ? true : false;
-    }
-    #[\ReturnTypeWillChange]
+        #[\ReturnTypeWillChange]
+        public function write($id, $data)
+        {
+            $stmt = $this->pdo->prepare('INSERT INTO sessions (id, data, updated_at) VALUES (:id, :data, CURRENT_TIMESTAMP) '
+                . 'ON DUPLICATE KEY UPDATE data = VALUES(data), updated_at = CURRENT_TIMESTAMP');
+            return $stmt->execute([
+                'id' => $id,
+                'data' => $data,
+            ]) ? true : false;
+        }
     public function write($id, $data)
     {
         $stmt = $this->pdo->prepare(
@@ -110,6 +118,8 @@ final class DbSessionHandler implements SessionHandlerInterface
         ]) ? true : false;
     }
     public function destroy($id)
+    #[\ReturnTypeWillChange]
+    public function destroy($id)
     {
         $stmt = $this->pdo->prepare('DELETE FROM sessions WHERE id = :id');
         $stmt->execute(['id' => $id]);
@@ -123,6 +133,8 @@ final class DbSessionHandler implements SessionHandlerInterface
         return true;
     }
 
+    public function gc($maxlifetime)
+    #[\ReturnTypeWillChange]
     public function gc($maxlifetime)
     {
         $ttl = (int)$maxlifetime;
