@@ -57,6 +57,9 @@ final class Auth
     public static function requireLogin()
     {
         if (!self::check()) {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_write_close();
+            }
             http_response_code(302);
             $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
             header('Location: ' . $base . '/login');
@@ -67,6 +70,9 @@ final class Auth
     public static function requireRole($role)
     {
         if (!self::check() || self::role() !== $role) {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_write_close();
+            }
             http_response_code(302);
             $base = defined('BASE_URL') ? rtrim(BASE_URL, '/') : '';
             header('Location: ' . $base . '/login');
