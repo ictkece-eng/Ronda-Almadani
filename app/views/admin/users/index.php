@@ -97,6 +97,7 @@ $startNum = ($currentPage - 1) * $perPage;
               $username = isset($it['username']) && $it['username'] ? $it['username'] : '-';
               $blok = isset($it['blok']) && $it['blok'] ? $it['blok'] : '-';
               $phone = isset($it['phone']) && $it['phone'] ? $it['phone'] : '-';
+              $isBackupAvailable = isset($it['is_backup_available']) ? (bool)$it['is_backup_available'] : false;
             ?>
             <tr>
               <td class="text-muted hide-mobile"><?php echo $num; ?></td>
@@ -111,6 +112,9 @@ $startNum = ($currentPage - 1) * $perPage;
                   <span class="badge bg-warning text-dark"><i class="bi bi-person-plus"></i><span class="d-none d-sm-inline"> Backup</span></span>
                 <?php else: ?>
                   <span class="badge bg-primary"><i class="bi bi-person"></i><span class="d-none d-sm-inline"> Warga</span></span>
+                  <?php if ($isBackupAvailable): ?>
+                    <span class="badge bg-info text-dark" title="Juga tersedia sebagai backup"><i class="bi bi-arrow-repeat"></i><span class="d-none d-sm-inline"> +Backup</span></span>
+                  <?php endif; ?>
                 <?php endif; ?>
               </td>
               <td class="text-end">
