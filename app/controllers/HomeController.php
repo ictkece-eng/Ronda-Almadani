@@ -6,6 +6,7 @@ use App\Core\Auth;
 use App\Core\Controller;
 use App\Models\UserModel;
 use App\Models\ScheduleModel;
+use App\Models\ReplacementRequestModel;
 use PDO;
 use Exception;
 
@@ -28,11 +29,14 @@ final class HomeController extends Controller
         // Jadwal bisa dilihat tanpa login (public)
         $schedules = array();
         $coordinators = array();
+        $backupUsers = array();
+        $approvedReplacements = array();
         $todaySchedule = null;
         $dbError = null;
         $user = Auth::user();
         $isLoggedIn = Auth::check();
         $isAdmin = Auth::role() === 'admin';
+        $isCoordinator = Auth::role() === 'coordinator';
         $month = isset($_GET['month']) ? $_GET['month'] : date('Y-m');
 
         // Validate month format
@@ -43,11 +47,12 @@ final class HomeController extends Controller
         if ($this->pdo) {
             try {
                 $scheduleModel = new ScheduleModel($this->pdo);
+                $userModel = new UserModel($this->pdo);
                 
                 // Tampilkan semua jadwal untuk semua pengunjung
                 // Admin dan guest lihat semua, user biasa lihat jadwalnya sendiri
-                if (!$isLoggedIn || $isAdmin) {
-                    // Guest atau Admin: lihat semua jadwal
+                if (!$isLoggedIn || $isAdmin || $isCoordinator) {
+                    // Guest, Admin, atau Koordinator: lihat semua jadwal
                     $schedules = $scheduleModel->all($month);
                 } else {
                     // User biasa: lihat jadwal sendiri saja
@@ -59,7 +64,21 @@ final class HomeController extends Controller
                 $todaySchedule = $scheduleModel->findByDate(date('Y-m-d'));
                 
                 // Get coordinators from users table (users with role 'coordinator')
-                $coordinators = (new UserModel($this->pdo))->allCoordinators();
+                $coordinators = $userModel->allCoordinators();
+                
+                // Get backup users (role='backup' OR is_backup_available=1)
+                $backupUsers = $userModel->allAvailableBackups();
+                
+                // Get approved replacements for this month
+                try {
+                    $replacementModel = new ReplacementRequestModel($this->pdo);
+                    $startDate = $month . '-01';
+                    $endDate = date('Y-m-t', strtotime($startDate));
+                    $approvedReplacements = $replacementModel->getApprovedForDateRange($startDate, $endDate);
+                } catch (Exception $e) {
+                    // Table might not exist yet, ignore
+                    $approvedReplacements = array();
+                }
             } catch (Exception $e) {
                 $dbError = $e->getMessage();
             }
@@ -71,16 +90,18 @@ final class HomeController extends Controller
             }
         }
 
-        $this->view('home', [
+        $this->view('home', array(
             'appName' => isset($this->config['app']['name']) ? $this->config['app']['name'] : 'Ronda Almadani',
             'schedules' => $schedules,
             'coordinators' => $coordinators,
+            'backupUsers' => $backupUsers,
+            'approvedReplacements' => $approvedReplacements,
             'todaySchedule' => $todaySchedule,
             'dbError' => $dbError,
             'user' => $user,
             'isAdmin' => $isAdmin,
-            'isCoordinator' => Auth::role() === 'coordinator',
+            'isCoordinator' => $isCoordinator,
             'month' => $month,
-        ]);
+        ));
     }
 }
