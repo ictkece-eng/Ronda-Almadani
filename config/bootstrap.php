@@ -67,7 +67,8 @@ $sessionDriver = strtolower(trim(\App\Core\Env::get('SESSION_DRIVER', 'file')));
 $sessionTtl = (int)\App\Core\Env::get('SESSION_TTL', '7200'); // Default 2 hours
 
 ini_set('session.use_only_cookies', '1');
-ini_set('session.use_strict_mode', '1');
+// Disable strict mode for better compatibility with Windows/XAMPP
+// ini_set('session.use_strict_mode', '1');
 ini_set('session.gc_maxlifetime', (string)$sessionTtl);
 ini_set('session.cookie_httponly', '1');
 
@@ -136,9 +137,16 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
     // Safer default for serverless: ensure save path exists.
     if ($sessionDriver !== 'db') {
-        $tmp = sys_get_temp_dir();
-        if (is_string($tmp) && $tmp !== '') {
-            ini_set('session.save_path', $tmp);
+        // Try XAMPP temp first, then system temp
+        $possiblePaths = array(
+            'C:\\xampp\\tmp',
+            sys_get_temp_dir(),
+        );
+        foreach ($possiblePaths as $tmp) {
+            if (is_string($tmp) && $tmp !== '' && is_dir($tmp) && is_writable($tmp)) {
+                ini_set('session.save_path', $tmp);
+                break;
+            }
         }
     }
 
