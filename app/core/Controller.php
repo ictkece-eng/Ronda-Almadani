@@ -26,6 +26,12 @@ abstract class Controller
         if (is_string($path) && strlen($path) > 0 && $path[0] === '/') {
             $path = $base . $path;
         }
+        
+        // Ensure session is written before redirect (important for serverless)
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+        
         http_response_code(302);
         header('Location: ' . $path);
         exit;
