@@ -37,15 +37,34 @@ $csrf = isset($csrf) ? $csrf : '';
         <input type="tel" class="form-control" id="phone" name="phone" required autocomplete="off" placeholder="08xxxxxxxxxx">
       </div>
 
-      <!-- Coordinator Checkbox -->
+      <!-- Role Selection -->
       <div class="col-12">
-        <div class="form-check form-switch">
-          <input class="form-check-input" type="checkbox" role="switch" id="is_coordinator" name="is_coordinator" value="1">
-          <label class="form-check-label" for="is_coordinator">
-            <i class="bi bi-person-badge"></i> Jadikan sebagai Koordinator
-          </label>
+        <label class="form-label">Role</label>
+        <div class="d-flex flex-wrap gap-3">
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="user_role" id="role_user" value="user" checked>
+            <label class="form-check-label" for="role_user">
+              <i class="bi bi-person"></i> Warga
+            </label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="user_role" id="role_coordinator" value="coordinator">
+            <label class="form-check-label" for="role_coordinator">
+              <i class="bi bi-person-badge"></i> Koordinator
+            </label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="user_role" id="role_backup" value="backup">
+            <label class="form-check-label" for="role_backup">
+              <i class="bi bi-person-plus"></i> Backup/Pengganti
+            </label>
+          </div>
         </div>
-        <small class="text-muted">Koordinator dapat mengatur jadwal ronda dan juga ikut dalam jadwal ronda.</small>
+        <small class="text-muted d-block mt-1">
+          <strong>Warga:</strong> Warga biasa yang ikut jadwal ronda. <br>
+          <strong>Koordinator:</strong> Dapat mengatur jadwal ronda dan juga ikut dalam jadwal ronda. <br>
+          <strong>Backup:</strong> Pengganti ronda yang dapat dipanggil saat ada warga berhalangan.
+        </small>
       </div>
 
       <div class="col-12">
