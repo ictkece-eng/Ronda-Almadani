@@ -103,18 +103,26 @@ $showAllNames = (!$isLoggedIn || $isAdmin || $isCoordinator);
     border: 2px solid #8b6914;
     margin-bottom: 10px;
 }
+.table-jadwal {
+    font-size: 0.8rem;
+}
 .table-jadwal thead th {
     background: linear-gradient(135deg, #c9a227 0%, #daa520 100%) !important;
     color: #000 !important;
     font-weight: bold;
     border: 1px solid #8b6914 !important;
-    padding: 8px 10px;
+    padding: 5px 8px;
     white-space: nowrap;
+    font-size: 0.8rem;
 }
 .table-jadwal tbody td {
     border: 1px solid #ddd !important;
-    padding: 6px 10px;
+    padding: 4px 8px;
     vertical-align: middle;
+}
+.table-jadwal .badge {
+    font-size: 0.65rem;
+    padding: 2px 5px;
 }
 .table-jadwal tbody tr:nth-child(odd) {
     background-color: #f8f9fa;
