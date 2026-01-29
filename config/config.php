@@ -62,7 +62,7 @@ return [
     'app' => [
         'name' => \App\Core\Env::get('APP_NAME', 'Ronda Almadani'),
         'env' => \App\Core\Env::get('APP_ENV', 'local'),
-        'debug' => filter_var(\App\Core\Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOL),
+        'debug' => strtolower(\App\Core\Env::get('APP_DEBUG', 'false')) === 'true',
         'timezone' => \App\Core\Env::get('APP_TIMEZONE', 'Asia/Jakarta'),
     ],
     'db' => [
