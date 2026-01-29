@@ -24,9 +24,15 @@ final class ReplacementRequestModel
      * @param int $requesterId
      * @param string|null $reason
      * @return int
+     * @throws \Exception if table doesn't exist
      */
     public function create($scheduleId, $scheduleDate, $requesterId, $reason = null)
     {
+        // Check if table exists
+        if (!$this->tableExists()) {
+            throw new \Exception('Tabel replacement_requests belum dibuat. Jalankan database/add_replacement_requests.sql');
+        }
+        
         $stmt = $this->pdo->prepare('
             INSERT INTO replacement_requests (schedule_id, schedule_date, requester_id, reason, status)
             VALUES (:sid, :sdate, :rid, :reason, :status)
