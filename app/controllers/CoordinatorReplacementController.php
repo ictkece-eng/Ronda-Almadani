@@ -204,13 +204,11 @@ final class CoordinatorReplacementController extends Controller
     }
 
     /**
-     * Get all users with role 'backup'
+     * Get all available backup users (role=backup OR is_backup_available=1)
      * @return array
      */
     private function getBackupUsers()
     {
-        $stmt = $this->pdo->query("SELECT id, name, blok, phone FROM users WHERE role = 'backup' ORDER BY name ASC");
-        $rows = $stmt->fetchAll();
-        return $rows ? $rows : array();
+        return (new UserModel($this->pdo))->allAvailableBackups();
     }
 }
