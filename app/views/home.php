@@ -19,6 +19,10 @@ if ($user && isset($user['name']) && $user['name'] !== '') {
     $userName = $user['username'];
 }
 $userId = ($user && isset($user['id'])) ? (int)$user['id'] : 0;
+$userRole = ($user && isset($user['role'])) ? $user['role'] : '';
+
+// Check if user is regular warga (can request replacement)
+$isRegularUser = $isLoggedIn && !$isAdmin && !$isCoordinator && ($userRole === 'user' || $userRole === '');
 
 // Month navigation
 $prevMonth = date('Y-m', strtotime($month . '-01 -1 month'));
@@ -279,7 +283,7 @@ $showAllNames = (!$isLoggedIn || $isAdmin || $isCoordinator);
                         <th style="width: 60px">Blok</th>
                         <th style="width: 120px" class="hide-mobile">No HP</th>
                         <th style="width: 130px">Pengganti Ronda</th>
-                        <?php if ($isLoggedIn && !$isAdmin): ?>
+                        <?php if ($isRegularUser): ?>
                         <th style="width: 70px">Aksi</th>
                         <?php endif; ?>
                     </tr>
@@ -287,7 +291,7 @@ $showAllNames = (!$isLoggedIn || $isAdmin || $isCoordinator);
                 <tbody>
                     <?php if (count($groupedSchedules) === 0): ?>
                     <tr>
-                        <td colspan="<?php echo ($isLoggedIn && !$isAdmin) ? 6 : 5; ?>" class="text-center text-muted py-4">
+                        <td colspan="<?php echo $isRegularUser ? 6 : 5; ?>" class="text-center text-muted py-4">
                             <i class="bi bi-calendar-x" style="font-size: 2rem;"></i><br>
                             Belum ada jadwal bulan ini.
                             <?php if ($isAdmin): ?>
@@ -357,7 +361,7 @@ $showAllNames = (!$isLoggedIn || $isAdmin || $isCoordinator);
                                 <?php if ($firstRow): ?>
                                 <td rowspan="<?php echo $rowCount; ?>"><?php echo htmlspecialchars($replacementName); ?></td>
                                 <?php endif; ?>
-                                <?php if ($isLoggedIn && !$isAdmin): ?>
+                                <?php if ($isRegularUser): ?>
                                 <td>
                                     <?php if ($isMySchedule && !$isPast): ?>
                                     <a href="<?php echo htmlspecialchars($baseUrl); ?>/replacements/create?schedule_id=<?php echo (int)$s['id']; ?>" 
