@@ -24,9 +24,17 @@ final class View
         if (is_file($layout)) {
             $contentView = $viewFile;
             require $layout;
+            // Ensure session is written after rendering
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_write_close();
+            }
             return;
         }
 
         require $viewFile;
+        // Ensure session is written after rendering
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
     }
 }
