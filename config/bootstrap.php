@@ -7,7 +7,7 @@ require_once __DIR__ . '/../app/core/Env.php';
 date_default_timezone_set(\App\Core\Env::get('APP_TIMEZONE', 'Asia/Jakarta'));
 
 // ---- Error handling (avoid blank 500s) ----
-$debug = filter_var(\App\Core\Env::get('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOL);
+$debug = strtolower(\App\Core\Env::get('APP_DEBUG', 'false')) === 'true';
 if ($debug) {
     ini_set('display_errors', '1');
     error_reporting(E_ALL);
