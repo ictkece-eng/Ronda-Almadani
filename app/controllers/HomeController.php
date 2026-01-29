@@ -99,6 +99,7 @@ final class HomeController extends Controller
             'todaySchedule' => $todaySchedule,
             'dbError' => $dbError,
             'user' => $user,
+            'isLoggedIn' => $isLoggedIn,
             'isAdmin' => $isAdmin,
             'isCoordinator' => $isCoordinator,
             'month' => $month,
