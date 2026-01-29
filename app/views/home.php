@@ -238,18 +238,22 @@ $showAllNames = (!$isLoggedIn || $isAdmin || $isCoordinator);
 
 <!-- User Welcome (if logged in) -->
 <?php if ($isLoggedIn): ?>
-<div class="alert alert-info py-2 mb-3">
+<div class="alert alert-success py-2 mb-3">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div>
-            <i class="bi bi-person-circle"></i> Halo, <strong><?php echo htmlspecialchars($userName); ?></strong>!
+            <i class="bi bi-person-check-fill"></i> Halo, <strong><?php echo htmlspecialchars($userName); ?></strong>!
             <?php if ($isAdmin): ?>
                 <span class="badge bg-danger">Admin</span>
             <?php elseif ($isCoordinator): ?>
-                <span class="badge bg-success">Koordinator</span>
+                <span class="badge bg-primary">Koordinator</span>
+            <?php elseif ($userRole === 'backup'): ?>
+                <span class="badge bg-warning text-dark">Backup</span>
+            <?php else: ?>
+                <span class="badge bg-secondary">Warga</span>
             <?php endif; ?>
         </div>
         <?php if ($isMyTurnToday): ?>
-            <span class="badge bg-warning text-dark"><i class="bi bi-bell-fill"></i> Giliran Anda Ronda Malam Ini!</span>
+            <span class="badge bg-danger"><i class="bi bi-bell-fill"></i> Giliran Anda Ronda Malam Ini!</span>
         <?php endif; ?>
     </div>
 </div>
