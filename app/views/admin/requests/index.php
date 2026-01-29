@@ -132,76 +132,17 @@ function formatDateIdAdmin($date, $bulan, $hariNames) {
                 </td>
                 <td>
                   <?php if ($status === 'pending'): ?>
-                    <!-- Approve Button with Modal -->
+                    <!-- Approve Button -->
                     <button type="button" class="btn btn-sm btn-success me-1" 
                             data-bs-toggle="modal" data-bs-target="#approveModal<?php echo $r['id']; ?>" title="Setujui">
                       <i class="bi bi-check-lg"></i><span class="d-none d-sm-inline"> Setujui</span>
                     </button>
                     
-                    <!-- Reject Button with Modal -->
+                    <!-- Reject Button -->
                     <button type="button" class="btn btn-sm btn-outline-danger" 
                             data-bs-toggle="modal" data-bs-target="#rejectModal<?php echo $r['id']; ?>" title="Tolak">
                       <i class="bi bi-x-lg"></i><span class="d-none d-sm-inline"> Tolak</span>
                     </button>
-
-                    <!-- Approve Modal -->
-                    <div class="modal fade" id="approveModal<?php echo $r['id']; ?>" tabindex="-1">
-                      <div class="modal-dialog">
-                        <div class="modal-content">
-                          <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/requests/approve">
-                            <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
-                            <input type="hidden" name="id" value="<?php echo (int)$r['id']; ?>">
-                            <div class="modal-header">
-                              <h5 class="modal-title">Setujui Request</h5>
-                              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                            </div>
-                            <div class="modal-body">
-                              <p>Setujui request dari <strong><?php echo htmlspecialchars($userName); ?></strong> 
-                                 untuk tanggal <strong><?php echo formatDateIdAdmin($r['requested_date'], $bulan, $hariNames); ?></strong>?</p>
-                              <div class="mb-3">
-                                <label class="form-label">Catatan (opsional)</label>
-                                <input type="text" class="form-control" name="note" placeholder="Catatan untuk warga">
-                              </div>
-                            </div>
-                            <div class="modal-footer">
-                              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                              <button type="submit" class="btn btn-success">
-                                <i class="bi bi-check-lg"></i> Setujui
-                              </button>
-                            </div>
-                          </form>
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Reject Modal -->
-                    <div class="modal fade" id="rejectModal<?php echo $r['id']; ?>" tabindex="-1">
-                      <div class="modal-dialog">
-                        <div class="modal-content">
-                          <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/requests/reject">
-                            <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
-                            <input type="hidden" name="id" value="<?php echo (int)$r['id']; ?>">
-                            <div class="modal-header">
-                              <h5 class="modal-title">Tolak Request</h5>
-                              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                            </div>
-                            <div class="modal-body">
-                              <p>Tolak request dari <strong><?php echo htmlspecialchars($userName); ?></strong>?</p>
-                              <div class="mb-3">
-                                <label class="form-label">Alasan Penolakan</label>
-                                <input type="text" class="form-control" name="note" placeholder="Contoh: Tanggal sudah penuh">
-                              </div>
-                            </div>
-                            <div class="modal-footer">
-                              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                              <button type="submit" class="btn btn-danger">
-                                <i class="bi bi-x-lg"></i> Tolak
-                              </button>
-                            </div>
-                          </form>
-                        </div>
-                      </div>
-                    </div>
                   <?php else: ?>
                     <?php if ($reviewNote): ?>
                       <span class="small text-muted"><?php echo htmlspecialchars($reviewNote); ?></span>
@@ -218,3 +159,68 @@ function formatDateIdAdmin($date, $bulan, $hariNames) {
     <?php endif; ?>
   </div>
 </div>
+
+<!-- Modals Container (di luar tabel untuk mencegah goyang) -->
+<?php foreach ($requests as $r):
+  if ($r['status'] !== 'pending') continue;
+  $userName = isset($r['user_name']) && $r['user_name'] ? $r['user_name'] : $r['username'];
+?>
+<!-- Approve Modal -->
+<div class="modal fade" id="approveModal<?php echo $r['id']; ?>" tabindex="-1" aria-labelledby="approveModalLabel<?php echo $r['id']; ?>" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/requests/approve">
+        <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
+        <input type="hidden" name="id" value="<?php echo (int)$r['id']; ?>">
+        <div class="modal-header">
+          <h5 class="modal-title" id="approveModalLabel<?php echo $r['id']; ?>">Setujui Request</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>Setujui request dari <strong><?php echo htmlspecialchars($userName); ?></strong> 
+             untuk tanggal <strong><?php echo formatDateIdAdmin($r['requested_date'], $bulan, $hariNames); ?></strong>?</p>
+          <div class="mb-3">
+            <label class="form-label">Catatan (opsional)</label>
+            <input type="text" class="form-control" name="note" placeholder="Catatan untuk warga">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-lg"></i> Setujui
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal<?php echo $r['id']; ?>" tabindex="-1" aria-labelledby="rejectModalLabel<?php echo $r['id']; ?>" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="<?php echo htmlspecialchars($baseUrl); ?>/admin/requests/reject">
+        <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars($csrf); ?>">
+        <input type="hidden" name="id" value="<?php echo (int)$r['id']; ?>">
+        <div class="modal-header">
+          <h5 class="modal-title" id="rejectModalLabel<?php echo $r['id']; ?>">Tolak Request</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>Tolak request dari <strong><?php echo htmlspecialchars($userName); ?></strong>?</p>
+          <div class="mb-3">
+            <label class="form-label">Alasan Penolakan</label>
+            <input type="text" class="form-control" name="note" placeholder="Contoh: Tanggal sudah penuh">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-x-lg"></i> Tolak
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<?php endforeach; ?>
