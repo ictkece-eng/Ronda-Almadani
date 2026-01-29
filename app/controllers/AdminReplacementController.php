@@ -26,7 +26,7 @@ final class AdminReplacementController extends Controller
         $pendingCount = 0;
         if ($this->pdo) {
             $model = new ReplacementRequestModel($this->pdo);
-            $requests = $model->allWithUser($status);
+            $requests = $model->all($status);
             $pendingCount = $model->countPending();
         }
         $this->view('admin/replacements/index', array(
