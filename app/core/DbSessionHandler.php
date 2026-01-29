@@ -32,17 +32,17 @@ final class DbSessionHandler implements SessionHandlerInterface
         }
     }
 
-    public function open($savePath, $sessionName)
+    public function open($savePath, $sessionName): bool
     {
         return true;
     }
 
-    public function close()
+    public function close(): bool
     {
         return true;
     }
 
-    public function read($id)
+    public function read($id): string
     {
         $stmt = $this->pdo->prepare('SELECT data FROM sessions WHERE id = :id AND updated_at >= :cutoff LIMIT 1');
         $cutoff = date('Y-m-d H:i:s', time() - $this->ttl);
@@ -58,7 +58,7 @@ final class DbSessionHandler implements SessionHandlerInterface
         return (string)$row['data'];
     }
 
-    public function write($id, $data)
+    public function write($id, $data): bool
     {
         $stmt = $this->pdo->prepare(
             'INSERT INTO sessions (id, data, updated_at) VALUES (:id, :data, CURRENT_TIMESTAMP) '
@@ -70,14 +70,14 @@ final class DbSessionHandler implements SessionHandlerInterface
         ]) ? true : false;
     }
 
-    public function destroy($id)
+    public function destroy($id): bool
     {
         $stmt = $this->pdo->prepare('DELETE FROM sessions WHERE id = :id');
         $stmt->execute(['id' => $id]);
         return true;
     }
 
-    public function gc($maxlifetime)
+    public function gc($maxlifetime): int
     {
         $ttl = (int)$maxlifetime;
         if ($ttl <= 0) {
