@@ -54,10 +54,11 @@ final class ScheduleModel
         $endDate = date('Y-m-t', strtotime($startDate));
 
         $stmt = $this->pdo->prepare('
-            SELECT id, user_id, schedule_date
-            FROM schedules
-            WHERE user_id = :uid AND schedule_date BETWEEN :start AND :end
-            ORDER BY schedule_date ASC
+            SELECT s.id, s.user_id, s.schedule_date, u.name AS user_name, u.username, u.blok, u.phone
+            FROM schedules s
+            LEFT JOIN users u ON s.user_id = u.id
+            WHERE s.user_id = :uid AND s.schedule_date BETWEEN :start AND :end
+            ORDER BY s.schedule_date ASC
         ');
         $stmt->execute(array('uid' => (int)$userId, 'start' => $startDate, 'end' => $endDate));
         $rows = $stmt->fetchAll();
