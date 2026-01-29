@@ -148,7 +148,14 @@ final class ReplacementController extends Controller
 
         } catch (\Exception $e) {
             error_log('Create replacement request error: ' . $e->getMessage());
-            Flash::set('error', 'Gagal mengirim request pengganti.');
+            $errorMsg = $e->getMessage();
+            
+            // Check if it's a table not exists error
+            if (strpos($errorMsg, 'replacement_requests') !== false || strpos($errorMsg, 'belum dibuat') !== false) {
+                Flash::set('error', 'Fitur pengganti belum siap. Tabel database belum dibuat.');
+            } else {
+                Flash::set('error', 'Gagal mengirim request pengganti. Silakan coba lagi.');
+            }
         }
 
         $this->redirect('/replacements');
