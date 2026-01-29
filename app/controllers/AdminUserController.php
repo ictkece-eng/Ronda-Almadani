@@ -78,6 +78,7 @@ final class AdminUserController extends Controller
         $blok = isset($_POST['blok']) ? trim((string)$_POST['blok']) : '';
         $phone = isset($_POST['phone']) ? trim((string)$_POST['phone']) : '';
         $userRole = isset($_POST['user_role']) ? trim((string)$_POST['user_role']) : 'user';
+        $isBackupAvailable = isset($_POST['is_backup_available']) && $_POST['is_backup_available'] === '1';
 
         if ($name === '' || $blok === '' || $phone === '') {
             Flash::set('error', 'Nama, Blok, dan No HP wajib diisi.');
@@ -87,6 +88,12 @@ final class AdminUserController extends Controller
         // Validate role
         $validRoles = array('user', 'coordinator', 'backup');
         $role = in_array($userRole, $validRoles) ? $userRole : 'user';
+        
+        // If role is backup, is_backup_available doesn't matter
+        if ($role === 'backup') {
+            $isBackupAvailable = false;
+        }
+        
         $password = 'password';
 
         // Auto-generate username from name
@@ -106,11 +113,12 @@ final class AdminUserController extends Controller
                 $counter++;
             }
 
-            $model->create($username, $name, $blok, $phone, $role, $password);
+            $model->create($username, $name, $blok, $phone, $role, $password, $isBackupAvailable);
             
             $roleLabels = array('user' => 'Warga', 'coordinator' => 'Koordinator', 'backup' => 'Backup');
             $roleLabel = isset($roleLabels[$role]) ? $roleLabels[$role] : 'Warga';
-            Flash::set('success', $roleLabel . ' berhasil ditambahkan. Username: ' . $username);
+            $extraInfo = ($isBackupAvailable && $role !== 'backup') ? ' (juga tersedia sebagai backup)' : '';
+            Flash::set('success', $roleLabel . ' berhasil ditambahkan' . $extraInfo . '. Username: ' . $username);
         } catch (\Exception $e) {
             error_log('Create user error: ' . $e->getMessage());
             Flash::set('error', 'Gagal menambah warga.');
@@ -164,6 +172,7 @@ final class AdminUserController extends Controller
         $blok = isset($_POST['blok']) ? trim((string)$_POST['blok']) : '';
         $phone = isset($_POST['phone']) ? trim((string)$_POST['phone']) : '';
         $userRole = isset($_POST['user_role']) ? trim((string)$_POST['user_role']) : 'user';
+        $isBackupAvailable = isset($_POST['is_backup_available']) && $_POST['is_backup_available'] === '1';
 
         if ($id <= 0 || $name === '' || $blok === '' || $phone === '') {
             Flash::set('error', 'Nama, Blok, dan No HP wajib diisi.');
@@ -173,10 +182,15 @@ final class AdminUserController extends Controller
         // Validate role
         $validRoles = array('user', 'coordinator', 'backup');
         $role = in_array($userRole, $validRoles) ? $userRole : 'user';
+        
+        // If role is backup, is_backup_available doesn't matter
+        if ($role === 'backup') {
+            $isBackupAvailable = false;
+        }
 
         try {
             $model = new UserModel($this->pdo);
-            $model->updateWithRole($id, $name, $blok, $phone, $role);
+            $model->updateWithRole($id, $name, $blok, $phone, $role, $isBackupAvailable);
             Flash::set('success', 'Warga berhasil diupdate.');
         } catch (\Exception $e) {
             error_log('Update user error: ' . $e->getMessage());
