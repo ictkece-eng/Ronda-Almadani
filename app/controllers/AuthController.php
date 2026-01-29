@@ -25,6 +25,17 @@ final class AuthController extends Controller
      */
     public function showLogin()
     {
+        // If already logged in, redirect to appropriate page
+        if (Auth::check()) {
+            $role = Auth::role();
+            if ($role === 'admin') {
+                $this->redirect('/admin');
+            } else {
+                $this->redirect('/');
+            }
+            return;
+        }
+        
         $this->view('auth/login', [
             'csrf' => Csrf::token(),
         ]);
