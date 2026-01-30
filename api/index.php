@@ -46,6 +46,18 @@ $pdo = null;
 $pdoError = '';
 try {
     $pdo = Database::pdo($config['db']);
+    if ($pdo === null) {
+        // Database::pdo returns null on failure, check config for details
+        $host = isset($config['db']['host']) ? $config['db']['host'] : '';
+        $name = isset($config['db']['name']) ? $config['db']['name'] : '';
+        $user = isset($config['db']['user']) ? $config['db']['user'] : '';
+        
+        if ($host === '' || $name === '' || $user === '') {
+            $pdoError = 'Database belum dikonfigurasi. Pastikan environment variables DATABASE_URL atau DB_HOST, DB_NAME, DB_USER sudah di-set di Vercel.';
+        } else {
+            $pdoError = 'Koneksi database gagal. Periksa kredensial database dan pastikan DB_SSL_CA_PEM sudah di-set dengan benar di Vercel environment variables.';
+        }
+    }
 } catch (Exception $e) {
     $pdo = null;
     $pdoError = $e->getMessage();
