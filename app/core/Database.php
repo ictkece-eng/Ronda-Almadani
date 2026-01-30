@@ -105,52 +105,5 @@ final class Database
             }
             return null;
         }
-
-        // Decide whether to verify server cert.
-        // If a CA is provided, verifying is generally safe; otherwise default to not verifying
-        // (still encrypted) to prevent connection failures.
-        $sslVerify = ($sslCa !== '' || $sslCaPem !== '');
-        if ($sslVerifyRaw !== '') {
-            $v2 = strtolower(trim($sslVerifyRaw));
-            $sslVerify = ($v2 === '1' || $v2 === 'true' || $v2 === 'yes' || $v2 === 'on');
-        }
-
-        if ($sslRequired) {
-            // If CA PEM is provided via env, write it to a temp file and use it.
-            if ($sslCa === '' && $sslCaPem !== '') {
-                $tmpDir = sys_get_temp_dir();
-                $tmpFile = rtrim($tmpDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'tidb-ca-' . uniqid('', true) . '.pem';
-                // Best effort; if it fails we still try to continue with SSL without CA.
-                @file_put_contents($tmpFile, $sslCaPem);
-                if (is_file($tmpFile)) {
-                    $sslCa = $tmpFile;
-                }
-            }
-
-            // Provide CA if available
-            $sslCaConst = defined('Pdo\Mysql::ATTR_SSL_CA') ? \Pdo\Mysql::ATTR_SSL_CA : (defined('PDO::MYSQL_ATTR_SSL_CA') ? PDO::MYSQL_ATTR_SSL_CA : null);
-            if ($sslCa !== '' && $sslCaConst !== null) {
-                $options[$sslCaConst] = $sslCa;
-            }
-
-            // Force SSL negotiation; disable verification if no CA / user requested it.
-            $sslVerifyConst = defined('Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT') ? \Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT : (defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT') ? PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT : null);
-            if ($sslVerifyConst !== null) {
-                $options[$sslVerifyConst] = $sslVerify ? true : false;
-            }
-
-            // Force SSL by setting key/cert to null (triggers SSL negotiation)
-            $sslKeyConst = defined('Pdo\Mysql::ATTR_SSL_KEY') ? \Pdo\Mysql::ATTR_SSL_KEY : (defined('PDO::MYSQL_ATTR_SSL_KEY') ? PDO::MYSQL_ATTR_SSL_KEY : null);
-            if ($sslKeyConst !== null) {
-                $options[$sslKeyConst] = null;
-            }
-            $sslCertConst = defined('Pdo\Mysql::ATTR_SSL_CERT') ? \Pdo\Mysql::ATTR_SSL_CERT : (defined('PDO::MYSQL_ATTR_SSL_CERT') ? PDO::MYSQL_ATTR_SSL_CERT : null);
-            if ($sslCertConst !== null) {
-                $options[$sslCertConst] = null;
-            }
-        }
-
-        self::$pdo = new PDO($dsn, $user, $pass, $options);
-        return self::$pdo;
     }
 }
