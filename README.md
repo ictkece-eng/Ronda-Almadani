@@ -11,6 +11,15 @@ Aplikasi web sederhana (mobile-first) untuk informasi **jadwal ronda** dan **tab
 > Jika path kamu berbeda, sesuaikan dengan lokasi di `htdocs`.
 
 ## Konfigurasi Database (TiDB Cloud)
+### Koneksi tanpa SSL (Non-SSL)
+Jika kamu tidak ingin menggunakan SSL (misal untuk development lokal atau MySQL biasa), cukup tambahkan di file `.env`:
+
+```
+DB_SSL_REQUIRED=false
+```
+
+Dengan ini, koneksi database akan dibuat tanpa sertifikat CA (tanpa SSL). Tidak perlu mengisi DB_SSL_CA_PATH atau DB_SSL_CA_PEM.
+
 
 - Edit file `.env` (jangan commit).
 - Isi:
