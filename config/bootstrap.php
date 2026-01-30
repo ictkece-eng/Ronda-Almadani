@@ -109,22 +109,28 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
             if (is_array($__appConfig) && isset($__appConfig['db']) && is_array($__appConfig['db'])) {
                 $pdoForSession = \App\Core\Database::pdo($__appConfig['db']);
 
-                // Only enable DB sessions if the required table exists.
+                // Only enable DB sessions if PDO connection succeeded and the required table exists.
                 // If not, fallback to file sessions to avoid fatal 500s.
                 $ok = false;
-                try {
-                    $stmt = $pdoForSession->query("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'sessions' LIMIT 1");
-                    $row = $stmt ? $stmt->fetch(\PDO::FETCH_ASSOC) : false;
-                    $ok = $row ? true : false;
-                } catch (\Exception $e2) {
-                    $ok = false;
+                if ($pdoForSession !== null) {
+                    try {
+                        $stmt = $pdoForSession->query("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'sessions' LIMIT 1");
+                        $row = $stmt ? $stmt->fetch(\PDO::FETCH_ASSOC) : false;
+                        $ok = $row ? true : false;
+                    } catch (\Exception $e2) {
+                        $ok = false;
+                    }
                 }
 
-                if ($ok) {
+                if ($ok && $pdoForSession !== null) {
                     $handler = new \App\Core\DbSessionHandler($pdoForSession, $sessionTtl);
                     session_set_save_handler($handler, true);
                 } else {
-                    error_log('DB session table not found. Using file sessions. Please run database/schema.sql to create sessions table.');
+                    if ($pdoForSession === null) {
+                        error_log('DB connection failed. Using file sessions.');
+                    } else {
+                        error_log('DB session table not found. Using file sessions. Please run database/schema.sql to create sessions table.');
+                    }
                     $sessionDriver = 'file';
                 }
             }
