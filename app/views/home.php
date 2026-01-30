@@ -223,11 +223,32 @@ $showAllNames = (!$isLoggedIn || $isAdmin || $isCoordinator);
 .text-highlight { background-color: #ffeb3b; padding: 0 3px; }
 </style>
 
+
 <?php if ($dbError && $dbError !== ''): ?>
     <div class="alert alert-danger mb-3">
         <div class="fw-semibold"><i class="bi bi-exclamation-triangle"></i> Catatan Database</div>
-        <div class="small">
+        <div class="small mb-2">
             <?php echo nl2br(htmlspecialchars($dbError)); ?>
+        </div>
+        <div class="small text-danger-custom mb-1">
+            <b>Solusi cepat:</b>
+            <ol class="mb-1">
+                <li>Periksa <b>DATABASE_URL</b> atau <b>DB_HOST/DB_USER/DB_PASS</b> di file <code>.env</code>.<br>Contoh untuk TiDB Cloud:<br>
+                <code>DATABASE_URL=mysql://user:password@host:port/dbname</code></li>
+                <li>Jika pakai TiDB Cloud, pastikan <b>DB_SSL_CA_PATH</b> atau <b>DB_SSL_CA_PEM</b> sudah diisi dan file CA sudah ada.</li>
+                <li>Untuk development lokal (tanpa SSL), tambahkan <code>DB_SSL_REQUIRED=false</code> di <code>.env</code>.</li>
+                <li>Jika error file tidak ditemukan, pastikan file <code>config/certs/tidb-ca.pem</code> sudah ada dan path-nya benar.</li>
+            </ol>
+            <b>Contoh .env untuk TiDB Cloud:</b><br>
+            <code>DATABASE_URL=mysql://user:password@host:port/dbname</code><br>
+            <code>DB_SSL_CA_PATH=config/certs/tidb-ca.pem</code><br>
+            <code>DB_SSL_REQUIRED=true</code><br>
+            <b>Contoh .env untuk lokal:</b><br>
+            <code>DB_HOST=localhost</code><br>
+            <code>DB_USER=root</code><br>
+            <code>DB_PASS=</code><br>
+            <code>DB_NAME=ronda</code><br>
+            <code>DB_SSL_REQUIRED=false</code>
         </div>
         <div class="small text-muted">Silakan cek konfigurasi database & file CA. Jika error detail di atas menyebutkan file tidak ditemukan, pastikan file <code>config/certs/tidb-ca.pem</code> sudah ter-deploy di Vercel.</div>
     </div>
